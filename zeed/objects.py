@@ -547,7 +547,7 @@ _CORE_EXPORTS = {
     "User", "Chat", "Message", "CallbackQuery", "InlineQuery", "Update",
     "InlineQueryResultArticle", "InlineQueryResultPhoto", "InlineQueryResultGif",
     "InlineKeyboardButton", "InlineKeyboardMarkup", "KeyboardButton",
-    "ReplyKeyboardMarkup", "ForceReply",
+    "ReplyKeyboardMarkup", "ForceReply", "Checklist", "ChecklistTask", "DisabledButton",
 }
 __all__ = ["TelegramObject", "MODEL_REGISTRY", "model_for",
            "object_from_dict",
