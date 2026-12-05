@@ -5,7 +5,7 @@ JSON, and Telegram bots from scratch, and explains every design decision
 inside `zeed`. Read it end-to-end once — you will understand not just
 this library, but how any Telegram bot framework works under the hood.
 
-Current version: **1.5.2**
+Current version: **1.5.3**
 
 ---
 
@@ -872,7 +872,7 @@ Bot Settings -> Inline Mode -> Turn on.
 - Added an optional Requests transport fallback; `urllib3` remains the default.
 - Added an optional C++ CPython extension for method-name conversion, with a Python fallback.
 - Added GitHub Actions workflows for tests and tagged source releases.
-- The project is distributed under **GPL-3.0-only**; see `LICENSE`.
+- The project is distributed under the permissive **MIT License**; see `LICENSE`.
 
 ---
 
@@ -1060,7 +1060,7 @@ Both work. Pick the one that makes your code shorter.
 
 ## 17. Bot API 6.0-10.5 compatibility
 
-`zeed 1.5.2` supports the Bot API 6.0–10.5 method surface.
+`zeed 1.5.3` supports the Bot API 6.0–10.5 method surface.
 
 ### 17.1 Colored buttons and custom emoji (Bot API 9.4)
 
@@ -1353,7 +1353,7 @@ disappears and the final message appears as a new message in the chat.
 
 ## 18. Installation, transports, and releases
 
-Zeed **1.5.2** is distributed exclusively through GitHub Releases. Each
+Zeed **1.5.3** is distributed exclusively through GitHub Releases. Each
 version has a source archive (`.tar.gz`) attached to its GitHub Release.
 The PyPI project page is an outdated listing and will remain outdated because
 the maintainer no longer has access to the PyPI account. Do not install Zeed
@@ -1363,7 +1363,7 @@ GitHub release instead.
 Install the current release:
 
 ```bash
-python -m pip install --upgrade https://github.com/fakeskyline/zeed/releases/download/v1.5.2/zeed-1.5.2.tar.gz
+python -m pip install --upgrade https://github.com/fakeskyline/zeed/releases/latest/download/zeed.tar.gz
 ```
 
 To install the optional Requests transport too:
@@ -1490,6 +1490,8 @@ def photo(msg):
 
 bot.run_polling(timeout=30, workers=2)
 ```
+
+With `workers=1` (the default), updates are handled sequentially in the polling thread. Values greater than 1 use `ThreadPoolExecutor` threads, not processes. Handlers may overlap and finish out of order. Threads can improve I/O-bound workloads; CPU-bound Python code remains constrained by the GIL. Built-in FSM storage locks individual operations, but neither an entire handler nor an `update_data()` read-modify-write sequence is atomic. Use per-key synchronization when multiple workers may change the same user's or chat's state.
 
 ---
 
