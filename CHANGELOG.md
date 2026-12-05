@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.5.3] — 2026-12-05
+
+### Changed
+
+- Switched the project license from GPL-3.0 to the permissive MIT License.
+- Documented polling thread concurrency, GIL limitations, and shared FSM-state considerations.
+- Simplified installation with a stable latest-release source archive URL.
+- Added release SHA-256 checksums and keyless Sigstore signature bundles.
+- Refreshed README badges and folded extended examples into a details section.
+- Moved the echo bot example into `examples/echo_bot.py` and corrected its code.
+
 ## [1.5.2] — 2026-12-05
 
 ### Added
