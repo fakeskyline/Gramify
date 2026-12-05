@@ -1056,9 +1056,9 @@ Both work. Pick the one that makes your code shorter.
 
 ---
 
-## 17. Bot API 9.0-10.3 features
+## 17. Bot API 6.0–10.5 compatibility
 
-`zeed 1.3.0` adds support for the newest Bot API features.
+`zeed 1.5.0` supports the Bot API 6.0–10.5 method surface.
 
 ### 17.1 Colored buttons and custom emoji (Bot API 9.4)
 
@@ -1211,24 +1211,49 @@ def on_guest(msg):
     print(msg)
 ```
 
-### 17.9 What's not supported (yet)
+### 17.9 Dynamic access to the full Bot API
 
-`zeed` aims to stay sync and dependency-light. The following Bot API
-features are intentionally out of scope:
-
-- **Web Apps** — requires browser JS; not a bot-side API
-- **Payments** — available via `bot.call("sendInvoice", ...)` manually
-- **Passport** — rarely used; also callable manually
-
-For any Bot API method not wrapped as a Python method, use `bot.call`:
+Methods from Bot API 6.0 through 10.5 can be invoked even when Zeed does
+not have a dedicated convenience wrapper:
 
 ```python
-result = bot.call("someNewMethod", param1=1, param2="x")
+bot.set_my_settings(callback_query_mode="all")
+result = bot.send_widget(chat_id=123456, widget={...})
+result = bot.call("sendGift", chat_id=123456, gift_id="...")
 ```
 
-That way you are never blocked when Telegram adds something new.
+Dynamic methods use keyword parameters and return Telegram's raw result.
+Existing convenience wrappers remain preferable where available.
+Telegram validates endpoint parameters and availability server-side.
 
-### 17.10 Limitations of streaming and ephemeral messages
+### 17.10 Generic Update handling
+
+All Update fields are retained, including business, reaction, boost,
+managed-bot, paid-media, guest and widget updates:
+
+```python
+@bot.update_handler("message_reaction")
+def on_reaction(update):
+    print(update.update_type, update.message_reaction)
+```
+
+The generic handler requests all update types documented in Bot API 10.5,
+including categories excluded from Telegram's default subscription. If
+Telegram adds another excluded category, pass it through `allowed_updates`
+until Zeed updates its current update-type list.
+
+### 17.11 Bot API feature families
+
+- **6.0–6.9:** Web Apps, join requests, payments, custom emoji,
+  shared user/chat selection and granular permissions.
+- **7.0–7.9:** reactions, quotes, business accounts and richer messaging.
+- **8.0–8.3:** gifts, Star subscriptions, emoji status and media sharing.
+- **9.0–9.6:** checklists, private-chat topics and managed bots.
+- **10.0–10.3:** guest mode, live photos, rich and ephemeral messages.
+- **10.4:** HTML widgets and widget queries.
+- **10.5:** bot settings and callback-query delivery modes.
+
+### 17.12 Limitations of streaming and ephemeral messages
 
 Both methods have **strict chat-type requirements** that Telegram enforces
 server-side. `zeed 1.3.1` validates them **before** sending the request,
