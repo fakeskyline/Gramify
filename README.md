@@ -39,8 +39,8 @@ Requires Python 3.9+.
 old and will remain outdated: the maintainer lost access to the PyPI account,
 so new versions cannot be published to that account. All new releases,
 downloads and installation instructions are published exclusively on
-[GitHub Releases](https://github.com/fakeskyline/zeed/releases). Do not use
-`pip install zeed` — pip would install the obsolete PyPI package.
+[GitHub Releases](https://github.com/fakeskyline/zeed/releases). Do not install by package name from the default package index: that would
+select the obsolete PyPI package instead of the current GitHub release.
 
 ## Quick start
 
