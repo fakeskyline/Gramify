@@ -5,7 +5,7 @@ JSON, and Telegram bots from scratch, and explains every design decision
 inside `zeed`. Read it end-to-end once — you will understand not just
 this library, but how any Telegram bot framework works under the hood.
 
-Current version: **1.3.1**
+Current version: **1.5.1**
 
 ---
 
@@ -27,8 +27,9 @@ Current version: **1.3.1**
 14. [Deploying a bot](#14-deploying-a-bot)
 15. [Inline mode and extra methods](#15-inline-mode-and-extra-methods)
 16. [Conversation handler](#16-conversation-handler)
-17. [Bot API 9.0-10.3 features](#17-bot-api-90-103-features)
-18. [Further reading](#18-further-reading)
+17. [Bot API 6.0–10.5 compatibility](#17-bot-api-60–105-compatibility)
+18. [Installation, transports, and releases](#18-installation-transports-and-releases)
+19. [Further reading](#19-further-reading)
 ---
 
 ## 1. What is a Telegram bot
@@ -748,8 +749,8 @@ Rules of thumb:
 - Use `tmp_path` fixture for file tests
 - Aim for 80%+ coverage of critical code
 
-`zeed` itself has 84 tests covering filters, FSM, security, and
-utilities.
+`zeed` includes tests for filters, FSM, security, utilities, API compatibility,
+and transport behavior.
 
 ---
 
@@ -866,11 +867,12 @@ Bot Settings -> Inline Mode -> Turn on.
 - `connect_timeout` configurable separately from read timeout
 - `pool_size` default raised from 10 to 16
 
-### 15.5 Deprecation cleanups (1.1.2+)
+### 15.5 Packaging and native support (1.4.0+)
 
-- `pyproject.toml` uses `license = "MIT"` (SPDX format)
-- `license-files = ["LICENSE"]`
-- Removed the deprecated license classifier
+- Added an optional Requests transport fallback; `urllib3` remains the default.
+- Added an optional C++ CPython extension for method-name conversion, with a Python fallback.
+- Added GitHub Actions workflows for tests and tagged source releases.
+- The project is distributed under **GPL-3.0-only**; see `LICENSE`.
 
 ---
 
@@ -1058,7 +1060,7 @@ Both work. Pick the one that makes your code shorter.
 
 ## 17. Bot API 6.0–10.5 compatibility
 
-`zeed 1.5.0` supports the Bot API 6.0–10.5 method surface.
+`zeed 1.5.1` supports the Bot API 6.0–10.5 method surface.
 
 ### 17.1 Colored buttons and custom emoji (Bot API 9.4)
 
@@ -1256,7 +1258,7 @@ until Zeed updates its current update-type list.
 ### 17.12 Limitations of streaming and ephemeral messages
 
 Both methods have **strict chat-type requirements** that Telegram enforces
-server-side. `zeed 1.3.1` validates them **before** sending the request,
+server-side. `zeed 1.5.1` validates them **before** sending the request,
 so you get a `ValidationError` instead of a cryptic HTTP 400.
 
 #### `send_message_draft` — private chats only
@@ -1326,7 +1328,57 @@ disappears and the final message appears as a new message in the chat.
 
 ---
 
-## 18. Further reading
+## 18. Installation, transports, and releases
+
+Zeed **1.5.1** is distributed exclusively through GitHub Releases. Each
+version has a source archive (`.tar.gz`) attached to its GitHub Release.
+The PyPI project page is an outdated listing and will remain outdated because
+the maintainer no longer has access to the PyPI account. Do not install Zeed
+by package name from the default package index; install the archive from the
+GitHub release instead.
+
+Install the current release:
+
+```bash
+python -m pip install --upgrade https://github.com/fakeskyline/zeed/releases/download/v1.5.1/zeed-1.5.1.tar.gz
+```
+
+To install the optional Requests transport too:
+
+```bash
+python -m pip install --upgrade "zeed[requests] @ https://github.com/fakeskyline/zeed/releases/download/v1.5.1/zeed-1.5.1.tar.gz"
+```
+
+### HTTP transport selection
+
+The default `http_backend="auto"` uses `urllib3` first and can switch to
+Requests after a transport-level failure when Requests is installed. You can
+select a backend explicitly:
+
+```python
+bot = Bot("TOKEN", http_backend="urllib3")
+bot = Bot("TOKEN", http_backend="requests")
+bot = Bot("TOKEN", http_backend="auto")
+```
+
+Requests itself uses urllib3 internally. The fallback can help with Zeed's
+direct HTTP-client path or compatibility issues, but it cannot bypass a broken
+or unavailable urllib3 installation, network or proxy restrictions, or a
+Telegram outage. A transport error may occur after Telegram has already
+processed a POST, so automatic fallback can rarely repeat a request. Force
+`http_backend="urllib3"` when avoiding fallback retries is more important.
+
+### Optional native acceleration
+
+The optional C++ CPython extension accelerates snake_case-to-camelCase method
+name conversion. It is built when a suitable C++ compiler is available; if it
+is unavailable, Zeed transparently uses the Python implementation. It targets
+a small CPU-bound operation and does not remove Telegram network latency.
+See [`native/README.md`](native/README.md).
+
+---
+
+## 19. Further reading
 
 ### Python
 
