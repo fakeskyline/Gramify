@@ -3,7 +3,7 @@
 **Fast, dependency-light Telegram Bot API framework with an optional Requests fallback.**
 No aiohttp or httpx.
 
-![PyPI](https://img.shields.io/badge/PyPI-Temporarily%20unavailable%20on%20PyPi-red)
+![PyPI](https://img.shields.io/badge/PyPI-Unavailable-red)
 ![Python](https://img.shields.io/pypi/pyversions/zeed.svg)
 [![License](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
 
@@ -20,13 +20,27 @@ error. That means:
 
 ## Install
 
+Zeed is distributed **only through GitHub Releases**. Install the latest
+release directly from its source archive:
+
 ```bash
-pip install zeed
+python -m pip install --upgrade https://github.com/fakeskyline/zeed/releases/download/v1.5.1/zeed-1.5.1.tar.gz
+```
+
+To install the optional Requests transport fallback as well:
+
+```bash
+python -m pip install --upgrade "zeed[requests] @ https://github.com/fakeskyline/zeed/releases/download/v1.5.1/zeed-1.5.1.tar.gz"
 ```
 
 Requires Python 3.9+.
 
-Optional fallback: `pip install "zeed[requests]"`.
+**PyPI is unavailable for this project.** The version currently listed there is
+old and will remain outdated: the maintainer lost access to the PyPI account,
+so new versions cannot be published to that account. All new releases,
+downloads and installation instructions are published exclusively on
+[GitHub Releases](https://github.com/fakeskyline/zeed/releases). Do not use
+`pip install zeed` — pip would install the obsolete PyPI package.
 
 ## Quick start
 
@@ -245,9 +259,10 @@ It builds when a C++ compiler is available and falls back to Python otherwise.
 See [native/README.md](native/README.md). Native code helps CPU-bound work;
 network latency is still the main cost of Telegram API calls.
 
-## Source archive
+## Releases and package source
 
-GitHub Actions runs tests and builds an installable source archive (`.tar.gz`)
-on pushes and pull requests. Tagged releases attach the archive to GitHub
-Releases. Install it with `python -m pip install zeed-1.4.0.tar.gz`.
-PyPI publishing is temporarily unavailable.
+GitHub Releases are the **only official distribution channel** for Zeed.
+Each versioned GitHub Release includes an installable source archive
+(`.tar.gz`). Use the version-specific command in the Install section above.
+The PyPI listing is an old, abandoned package entry and will not receive
+updates because the maintainer no longer has access to that PyPI account.

@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5.1] — 2026-12-05
+
+### Changed
+
+- Install instructions now point exclusively to versioned GitHub Release archives.
+- Clarified that the PyPI listing is obsolete because the maintainer lost access to the account.
+- Changed the PyPI status badge to **Unavailable**.
+- Updated package metadata and runtime version to 1.5.1.
+
+
 ## [1.5.0] — 2026-12-05
 
 ### Added
