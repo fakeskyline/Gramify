@@ -1281,7 +1281,7 @@ Inline keyboard buttons accept exactly Telegram's documented color styles:
 ### 17.13 Limitations of streaming and ephemeral messages
 
 Both methods have **strict chat-type requirements** that Telegram enforces
-server-side. `zeed 1.5.2` validates them **before** sending the request,
+server-side. `zeed 1.5.3` validates them **before** sending the request,
 so you get a `ValidationError` instead of a cryptic HTTP 400.
 
 #### `send_message_draft` — private chats only
@@ -1354,7 +1354,8 @@ disappears and the final message appears as a new message in the chat.
 ## 18. Installation, transports, and releases
 
 Zeed **1.5.3** is distributed exclusively through GitHub Releases. Each
-version has a source archive (`.tar.gz`) attached to its GitHub Release.
+release provides a versioned source archive and a stable `zeed.tar.gz` asset,
+with SHA-256 checksums and keyless Sigstore signature bundles.
 The PyPI project page is an outdated listing and will remain outdated because
 the maintainer no longer has access to the PyPI account. Do not install Zeed
 by package name from the default package index; install the archive from the
@@ -1369,7 +1370,7 @@ python -m pip install --upgrade https://github.com/fakeskyline/zeed/releases/lat
 To install the optional Requests transport too:
 
 ```bash
-python -m pip install --upgrade "zeed[requests] @ https://github.com/fakeskyline/zeed/releases/download/v1.5.2/zeed-1.5.2.tar.gz"
+python -m pip install --upgrade "zeed[requests] @ https://github.com/fakeskyline/zeed/releases/latest/download/zeed.tar.gz"
 ```
 
 ### HTTP transport selection
