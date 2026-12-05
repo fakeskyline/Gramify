@@ -1,7 +1,7 @@
 # zeed
 
-**Fast, dependency-light Telegram Bot API framework built on urllib3.**
-No aiohttp. No requests. No httpx.
+**Fast, dependency-light Telegram Bot API framework with an optional Requests fallback.**
+No aiohttp or httpx.
 
 [![PyPI](https://img.shields.io/pypi/v/zeed.svg)](https://pypi.org/project/zeed/)
 [![Python](https://img.shields.io/pypi/pyversions/zeed.svg)](https://pypi.org/project/zeed/)
@@ -10,10 +10,11 @@ No aiohttp. No requests. No httpx.
 ## Why zeed?
 
 Most Telegram Python libraries pull in `aiohttp` or `requests`. zeed
-talks directly to the Telegram Bot API through `urllib3` with a keep-alive
-connection pool. That means:
+uses `urllib3` with a keep-alive connection pool by default. With the optional
+Requests dependency, `http_backend="auto"` can switch clients after a transport
+error. That means:
 
-- **Small** — no heavy dependencies, just `urllib3`
+- **Small** — `urllib3` is the only required runtime dependency
 - **Fast** — direct JSON requests, no middleware layers
 - **Sync** — simple, predictable, easy to debug
 
@@ -24,6 +25,8 @@ pip install zeed
 ```
 
 Requires Python 3.9+.
+
+Optional fallback: `pip install "zeed[requests]"`.
 
 ## Quick start
 
@@ -158,7 +161,7 @@ if __name__ == "__main__":
 - Auto-split for long messages: `send_long_message`
 - Security: path traversal guard, size limits, ReDoS protection,
   token redaction, dedup, safe SQLite
-- Zero dependencies except `urllib3`
+- Required dependency: `urllib3`; optional fallback: `requests`
 
 ## Bot API 9.0–10.3 features (zeed 1.3.0+, refined in 1.3.1)
 
@@ -215,3 +218,32 @@ Changelog: [CHANGELOG.md](https://github.com/fakeskyline/zeed/blob/main/CHANGELO
 ## License
 
 MIT — see [LICENSE](https://github.com/fakeskyline/zeed/blob/main/LICENSE).
+
+
+## HTTP transport fallback
+
+The default backend is `auto`: zeed uses urllib3 first and switches to
+Requests after a transport-level failure if Requests is installed. Select
+`http_backend="urllib3"` or `http_backend="requests"` to force a backend.
+
+Install the fallback with `pip install "zeed[requests]"`. Requests itself uses
+urllib3 internally, so this can help with zeed's direct client path or
+compatibility problems; it cannot bypass an unavailable/broken urllib3 package,
+a network or proxy restriction, or a Telegram outage. Since a transport error
+can happen after a POST reached Telegram, automatic fallback can rarely repeat
+a request. Use `http_backend="urllib3"` to disable fallback where duplicate
+POSTs are unacceptable.
+
+## Native acceleration
+
+An optional C++ CPython extension accelerates Telegram method-name conversion.
+It builds when a C++ compiler is available and falls back to Python otherwise.
+See [native/README.md](native/README.md). Native code helps CPU-bound work;
+network latency is still the main cost of Telegram API calls.
+
+## Source archive
+
+GitHub Actions runs tests and builds an installable source archive (`.tar.gz`)
+on pushes and pull requests. Tagged releases attach the archive to GitHub
+Releases. Install it with `python -m pip install zeed-1.4.0.tar.gz`.
+PyPI publishing is not enabled yet.
