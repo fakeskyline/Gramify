@@ -3,9 +3,9 @@
 **Fast, dependency-light Telegram Bot API framework with an optional Requests fallback.**
 No aiohttp or httpx.
 
-[![PyPI](https://img.shields.io/pypi/v/zeed.svg)](https://pypi.org/project/zeed/)
-[![Python](https://img.shields.io/pypi/pyversions/zeed.svg)](https://pypi.org/project/zeed/)
-[![License](https://img.shields.io/pypi/l/zeed.svg)](https://github.com/fakeskyline/zeed/blob/main/LICENSE)
+![PyPI](https://img.shields.io/badge/PyPI-Temporarily%20unavailable%20on%20PyPi-red)
+![Python](https://img.shields.io/pypi/pyversions/zeed.svg)
+[![License](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
 
 ## Why zeed?
 
@@ -217,7 +217,7 @@ Changelog: [CHANGELOG.md](https://github.com/fakeskyline/zeed/blob/main/CHANGELO
 
 ## License
 
-MIT — see [LICENSE](https://github.com/fakeskyline/zeed/blob/main/LICENSE).
+GNU GPL v3.0 (GPL-3.0) — see [LICENSE](LICENSE).
 
 
 ## HTTP transport fallback
@@ -246,4 +246,4 @@ network latency is still the main cost of Telegram API calls.
 GitHub Actions runs tests and builds an installable source archive (`.tar.gz`)
 on pushes and pull requests. Tagged releases attach the archive to GitHub
 Releases. Install it with `python -m pip install zeed-1.4.0.tar.gz`.
-PyPI publishing is not enabled yet.
+PyPI publishing is temporarily unavailable.
