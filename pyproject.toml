@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zeed"
-version = "1.3.1"
-description = "Fast, dependency-light HTTP client and Telegram bot framework built on urllib3"
+version = "1.4.0"
+description = "Fast, dependency-light Telegram Bot API framework with optional transport fallback"
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [
@@ -37,6 +37,8 @@ Changelog = "https://github.com/fakeskyline/zeed/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
+requests = ["requests>=2.31"]
+all = ["requests>=2.31"]
 
 [tool.setuptools.packages.find]
 where = ["."]

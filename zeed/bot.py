@@ -79,7 +79,7 @@ class Bot:
     def __init__(self, token, parse_mode=None, disable_web_page_preview=None,
                  pool_size=16, timeout=30.0, retries=0, storage=None,
                  file_base_dir=None, allowed_updates=None,
-                 connect_timeout=5.0):
+                 connect_timeout=5.0, http_backend="auto")
         self.token = token
         self.parse_mode = parse_mode
         self.disable_web_page_preview = disable_web_page_preview
@@ -89,6 +89,7 @@ class Bot:
             timeout=timeout,
             connect_timeout=connect_timeout,
             retries=retries,
+            http_backend=http_backend,
         )
         self.fsm_storage = storage or MemoryStorage()
         self.file_base_dir = file_base_dir

@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.4.0] — 2026-12-05
+
+### Added
+
+- Optional Requests transport fallback and `http_backend` selection.
+- Optional C++ fast path with a pure-Python fallback.
+- GitHub Actions test, source archive, and tagged release workflows.
+
+### Changed
+
+- Version bumped to 1.4.0.
+- Documented that Requests uses urllib3 internally and cannot bypass network restrictions.
+
+### Notes
+
+- PyPI publishing remains disabled; tagged archives are attached to GitHub Releases.
+
+
 All notable changes to this project are documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
