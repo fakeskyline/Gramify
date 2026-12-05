@@ -49,3 +49,16 @@ def test_generic_update_handler_dispatch():
 def test_api_version_range():
     assert MIN_SUPPORTED_BOT_API_VERSION == "6.0"
     assert SUPPORTED_BOT_API_VERSION == "10.5"
+
+
+def test_static_bot_api_stub_is_packaged():
+    from pathlib import Path
+
+    package = Path(__file__).resolve().parents[1] / "zeed"
+    stub = package / "bot.pyi"
+    assert stub.is_file()
+    assert (package / "py.typed").is_file()
+    content = stub.read_text(encoding="utf-8")
+    assert "def set_my_settings(" in content
+    assert "def send_widget(" in content
+    assert content.count("    def ") >= 190

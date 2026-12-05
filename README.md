@@ -218,7 +218,7 @@ a cryptic HTTP 400.
 
 ### Typed Telegram objects and event handlers
 
-Known Bot API objects have distinct model classes. For example:
+Known Bot API objects have distinct runtime model classes. The package also ships a generated static typing interface for 194 Bot API endpoint methods, including parameter names, optionality, and supported primitive/model annotations. For example:
 
 ```python
 from zeed import Bot, BusinessConnection, WidgetQuery
@@ -240,7 +240,7 @@ All documented Update types from Bot API 6.0–10.5 have dedicated handler
 decorators. The generic `@bot.update_handler()` remains available for events
 that are not yet known to this release. Model instances preserve unrecognized
 fields and can be converted back to JSON-compatible dictionaries with
-`to_dict()`.
+`to_dict()`. The signatures are provided by `zeed/bot.pyi` and the `py.typed` marker; runtime requests still use Zeed's synchronous transport.
 
 `InlineKeyboardButton.style` accepts only `primary`, `success`, and
 `danger`. `KeyboardButton` does not have a style field. Disabled inline

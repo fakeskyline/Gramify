@@ -46,3 +46,6 @@ include = ["zeed*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+zeed = ["*.pyi", "py.typed"]

@@ -1257,8 +1257,11 @@ until Zeed updates its current update-type list.
 
 ### 17.12 Typed models and specialized Update handlers
 
-Known Bot API object names are exported as separate model classes from
-`zeed.objects` and the top-level `zeed` package. For example,
+Known Bot API object names are exported as separate runtime model classes from
+`zeed.objects` and the top-level `zeed` package. The package ships `py.typed`
+and `bot.pyi`, which expose static signatures for the 194 Bot API endpoint
+methods available through Bot API 10.5, including their parameter names and
+optional arguments. For example,
 `BusinessConnection`, `WidgetQuery`, `MessageReactionUpdated`, and
 `BotSubscriptionUpdated` can be used in handler annotations. Each model
 retains fields supplied by Telegram, including fields unknown to the current

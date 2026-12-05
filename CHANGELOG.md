@@ -19,7 +19,7 @@
 
 ### Compatibility note
 
-- Telegram object payloads remain open records. Known object types have distinct runtime classes and retain unknown fields; field-by-field static annotations and parameter-level signatures for every Bot API method are not yet generated. Dynamic method calls remain available for the complete endpoint surface.
+- Telegram object payloads remain open records. Known object types have distinct runtime classes and retain unknown fields. The generated `bot.pyi` exposes 194 endpoint signatures with parameter names and annotations; uncommon union aliases and some complex payload types intentionally fall back to `Any`. Dynamic method calls remain available for the complete endpoint surface.
 
 ## [1.5.1] — 2026-12-05
 
