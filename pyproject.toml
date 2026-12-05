@@ -4,20 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zeed"
-version = "1.5.2"
+version = "1.5.3"
 description = "Fast, dependency-light Telegram Bot API framework with optional transport fallback"
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [
     { name = "Shapex" }
 ]
-license = { text = "GPL-3.0-only" }
+license = { text = "MIT" }
 keywords = ["http", "client", "urllib3", "telegram", "bot", "framework"]
 dependencies = ["urllib3>=2.0"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.9",
