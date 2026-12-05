@@ -58,7 +58,17 @@ def test_static_bot_api_stub_is_packaged():
     stub = package / "bot.pyi"
     assert stub.is_file()
     assert (package / "py.typed").is_file()
+    assert (package / "objects.pyi").is_file()
     content = stub.read_text(encoding="utf-8")
     assert "def set_my_settings(" in content
     assert "def send_widget(" in content
     assert content.count("    def ") >= 190
+
+
+def test_large_typed_object_registry():
+    from zeed import BusinessConnection, WidgetQuery
+    from zeed.objects import MODEL_REGISTRY
+
+    assert len(MODEL_REGISTRY) >= 400
+    assert BusinessConnection.from_dict({"id": "x"}).id == "x"
+    assert WidgetQuery.from_dict({"id": "w"}).id == "w"
