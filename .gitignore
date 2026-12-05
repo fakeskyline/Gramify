@@ -62,7 +62,7 @@ desktop.ini
 logs/
 
 # Temp check folders (for pip download tests)
-puragram_check/
+zeed_check/
 whl/
 sdist/
 check/
