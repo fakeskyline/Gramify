@@ -163,16 +163,29 @@ if __name__ == "__main__":
   token redaction, dedup, safe SQLite
 - Required dependency: `urllib3`; optional fallback: `requests`
 
-## Bot API 9.0–10.3 features (zeed 1.3.0+, refined in 1.3.1)
+## Bot API 6.0–10.5 compatibility
 
-- **Managed bots** — `get_managed_bot_token`, `replace_managed_bot_token`
-- **Checklists** — `send_checklist`, `edit_message_checklist`
-- **Colored buttons** — `InlineKeyboardButton(..., style="primary")`
-- **Custom emoji** — `icon_custom_emoji_id` in buttons
-- **Message streaming** — `send_message_draft` (ChatGPT-style)
-- **Rich Messages** — `send_rich_message` with `RichMessageBlock`
-- **Ephemeral messages** — `send_ephemeral_message` (visible only to one user)
-- **Guest mode** — `guest_message_handler`
+Zeed covers the Telegram Bot API method surface from **6.0 through 10.5**.
+Existing convenience wrappers remain available; any endpoint can also be
+called dynamically using keyword arguments, without waiting for a wrapper
+release when Telegram adds a method.
+
+```python
+bot.set_my_settings(callback_query_mode="all")  # Bot API 10.5
+result = bot.send_widget(chat_id=123456, widget={...})  # Bot API 10.4
+result = bot.call("someNewMethod", required_parameter="value")
+```
+
+Dynamic methods return Telegram's raw result. Pass parameters by name.
+New fields in `Update` are preserved in `Update.raw` and exposed as
+attributes. Use `@bot.update_handler("message_reaction")` to receive newer
+or future update types; generic handlers request all update types during
+polling.
+
+The convenience API includes common features such as checklists, rich
+messages, guest messages, managed bots, drafts and ephemeral messages.
+The generic bridge forwards the remaining methods and fields. Telegram
+still validates method parameters and availability server-side.
 
 ### Chat-type limitations
 
@@ -186,17 +199,6 @@ checks this **before** the request:
 
 Invalid input raises `ValidationError` with a clear message instead of
 a cryptic HTTP 400.
-
-## Performance
-
-Benchmarked on Termux (Android, same Wi-Fi, ~30 ms to Telegram, median of 3 trials):
-
-| Workload | zeed | pyTelegramBotAPI |
-|---|---|---|
-| 5 × sendMessage | 85 ms/msg | 89 ms/msg |
-| 3 × sendPhoto | 99 ms/msg | 116 ms/msg |
-
-Your results will vary with network latency.
 
 ## Security
 

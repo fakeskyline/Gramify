@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.5.0] — 2026-12-05
+
+### Added
+
+- Dynamic Bot API method access for API 6.0–10.5 using snake_case or camelCase.
+- Generic update handlers and access to newly introduced Update fields.
+- Recursive serialization for Zeed objects exposing `to_dict()`.
+
+### Changed
+
+- Removed outdated Performance benchmarks from README.
+- Updated Bot API documentation to 10.5 and corrected package version metadata.
+
+### Compatibility note
+
+- The generic bridge forwards methods and preserves raw fields; it does not claim every API object has a dedicated typed Python class.
+
+
 ## [1.4.0] — 2026-12-05
 
 ### Added

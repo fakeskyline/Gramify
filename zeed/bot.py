@@ -136,6 +136,21 @@ class Bot:
     def guest_message_handler(self, *filters, state=None, **named):
         return self._register("guest_message", filters, state, named)
 
+    def update_handler(self, update_type=None, *filters):
+        """Register a handler for any Bot API update type."""
+        type_filter = None
+        if update_type is not None:
+            type_filter = _ensure_filter(lambda update: update_type in update.raw)
+        for custom_filter in filters:
+            custom_filter = _ensure_filter(custom_filter)
+            type_filter = (custom_filter if type_filter is None
+                           else type_filter & custom_filter)
+
+        def decorator(func):
+            self._handlers.append(_Handler("update", func, type_filter))
+            return func
+        return decorator
+
     def middleware(self, mw):
         self._middlewares.append(mw)
         return mw
@@ -377,7 +392,24 @@ class Bot:
                              drop_pending_updates=drop_pending_updates)
 
     def call(self, method, **params):
+        """Call any Telegram Bot API method with named parameters."""
         return self.api.call(method, **params)
+
+    def __getattr__(self, name):
+        """Expose Bot API methods dynamically in snake_case or camelCase."""
+        if name.startswith("_"):
+            raise AttributeError(name)
+
+        def api_method(*args, **kwargs):
+            if args:
+                raise TypeError(
+                    f"Dynamic Bot API method {name!r} accepts keyword arguments; "
+                    "use bot.call(method, **params)"
+                )
+            return self.api.call(name, **kwargs)
+
+        api_method.__name__ = name
+        return api_method
 
     # ─────────── Files ───────────
 
@@ -563,7 +595,9 @@ class Bot:
             self.fsm_storage.close()
 
     def _collect_allowed_updates(self):
-        kinds = {h.kind for h in self._handlers}
+        kinds = {h.kind for h in self._handlers if h.kind != "update"}
+        if any(h.kind == "update" for h in self._handlers):
+            return None
         return list(kinds) if kinds else None
 
     def _dispatch(self, update):
@@ -590,6 +624,13 @@ class Bot:
                     if ctx.get_state() != h.state:
                         continue
                 self._invoke(h, obj, ctx)
+
+        for h in self._handlers:
+            if h.kind != "update":
+                continue
+            if h.filter is not None and not h.filter(update):
+                continue
+            self._invoke(h, update, None)
 
     @staticmethod
     def _fsm_key(obj):

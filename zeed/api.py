@@ -1,6 +1,20 @@
 import json
 import socket
 
+SUPPORTED_BOT_API_VERSION = "10.5"
+MIN_SUPPORTED_BOT_API_VERSION = "6.0"
+
+
+def _serialize(value):
+    """Convert Zeed data objects into JSON-compatible Bot API values."""
+    if hasattr(value, "to_dict") and callable(value.to_dict):
+        return _serialize(value.to_dict())
+    if isinstance(value, dict):
+        return {key: _serialize(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_serialize(item) for item in value]
+    return value
+
 try:
     import urllib3
 except ImportError:
@@ -114,6 +128,7 @@ class TelegramAPI:
                 raise TelegramError(f"HTTP fallback failed: {fallback_error}") from fallback_error
 
     def call(self, method, files=None, **params):
+        params = _serialize(params)
         url = f"{self.base_url}/{_camel(method)}"
         try:
             if files:

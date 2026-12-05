@@ -67,7 +67,12 @@ _CONTENT_TYPES = (
     "proximity_alert_triggered", "video_chat_scheduled",
     "video_chat_started", "video_chat_ended",
     "video_chat_participants_invited", "web_app_data",
-    "checklist", "rich_message", "ephemeral_message",
+    "checklist", "rich_message", "ephemeral_message", "live_photo",
+    "paid_media", "users_shared", "chat_shared", "write_access_allowed",
+    "forum_topic_created", "forum_topic_edited", "forum_topic_closed",
+    "forum_topic_reopened", "gift", "unique_gift", "gift_upgrade",
+    "gift_purchased", "giveaway", "giveaway_winners", "boost_added",
+    "message_auto_delete_timer_changed", "passport_data",
 )
 
 
@@ -248,6 +253,20 @@ class Update:
     poll: Optional[dict] = None
     guest_message: Optional[dict] = None
     raw: dict = field(default_factory=dict)
+
+    @property
+    def update_type(self):
+        return next((key for key in self.raw if key != "update_id"), None)
+
+    @property
+    def event_types(self):
+        return tuple(key for key in self.raw if key != "update_id")
+
+    def __getattr__(self, item):
+        raw = self.__dict__.get("raw", {})
+        if item in raw:
+            return raw[item]
+        raise AttributeError(item)
 
     @classmethod
     def from_dict(cls, d):

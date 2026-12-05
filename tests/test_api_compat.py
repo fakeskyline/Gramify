@@ -1,0 +1,51 @@
+from zeed import Bot, ChecklistTask, MIN_SUPPORTED_BOT_API_VERSION, SUPPORTED_BOT_API_VERSION
+from zeed.api import _serialize
+from zeed.types import Update
+
+
+class FakeAPI:
+    def __init__(self):
+        self.calls = []
+
+    def call(self, method, **params):
+        self.calls.append((method, params))
+        return {"ok": True}
+
+
+def test_dynamic_api_method():
+    bot = Bot.__new__(Bot)
+    bot.api = FakeAPI()
+    assert bot.set_my_settings(callback_query_mode="all") == {"ok": True}
+    assert bot.api.calls == [("set_my_settings", {"callback_query_mode": "all"})]
+
+
+def test_nested_object_serialization():
+    assert _serialize({"tasks": [ChecklistTask("x", True)]}) == {
+        "tasks": [{"text": "x", "is_completed": True}]
+    }
+
+
+def test_update_retains_new_fields():
+    update = Update.from_dict({"update_id": 1, "widget_query": {"id": "w"}})
+    assert update.update_type == "widget_query"
+    assert update.widget_query == {"id": "w"}
+
+
+def test_generic_update_handler_dispatch():
+    bot = Bot.__new__(Bot)
+    bot._handlers, bot._middlewares, bot.fsm_storage = [], [], None
+    seen = []
+
+    @bot.update_handler("message_reaction")
+    def on_reaction(update):
+        seen.append(update.message_reaction)
+
+    bot._dispatch(Update.from_dict({
+        "update_id": 2, "message_reaction": {"reaction": "👍"}
+    }))
+    assert seen == [{"reaction": "👍"}]
+
+
+def test_api_version_range():
+    assert MIN_SUPPORTED_BOT_API_VERSION == "6.0"
+    assert SUPPORTED_BOT_API_VERSION == "10.5"
