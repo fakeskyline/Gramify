@@ -179,8 +179,10 @@ result = bot.call("someNewMethod", required_parameter="value")
 Dynamic methods return Telegram's raw result. Pass parameters by name.
 New fields in `Update` are preserved in `Update.raw` and exposed as
 attributes. Use `@bot.update_handler("message_reaction")` to receive newer
-or future update types; generic handlers request all update types during
-polling.
+and current Bot API 10.5 update types, including categories Telegram
+excludes from its default subscription. For a newly added excluded update
+category, pass it explicitly through `allowed_updates` until Zeed refreshes
+the update-type list.
 
 The convenience API includes common features such as checklists, rich
 messages, guest messages, managed bots, drafts and ephemeral messages.

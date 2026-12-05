@@ -1,5 +1,6 @@
 """zeed — Telegram Bot API framework built on urllib3."""
-from .api import TelegramAPI
+from .api import (TelegramAPI, SUPPORTED_BOT_API_VERSION,
+                   MIN_SUPPORTED_BOT_API_VERSION)
 from .bot import Bot
 from .exceptions import (
     TelegramError, ZeedError, SecurityError,
@@ -47,7 +48,8 @@ from .security import (
 __version__ = "1.5.0"
 
 __all__ = [
-    "Bot", "TelegramAPI",
+    "Bot", "TelegramAPI", "SUPPORTED_BOT_API_VERSION",
+    "MIN_SUPPORTED_BOT_API_VERSION",
     "ZeedError", "TelegramError", "SecurityError",
     "ValidationError", "WebhookError",
     "Update", "Message", "Chat", "User", "CallbackQuery",

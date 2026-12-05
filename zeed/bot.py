@@ -19,6 +19,20 @@ from .utils import split_message
 
 log = get_logger("zeed")
 
+# Update names documented by Telegram Bot API 10.5. Explicitly requesting
+# this list also enables update categories excluded from Telegram defaults.
+_ALL_UPDATE_TYPES = (
+    "message", "edited_message", "channel_post", "edited_channel_post",
+    "business_connection", "business_message", "edited_business_message",
+    "deleted_business_messages", "message_reaction", "message_reaction_count",
+    "inline_query", "chosen_inline_result", "callback_query",
+    "shipping_query", "pre_checkout_query", "poll", "poll_answer",
+    "my_chat_member", "chat_member", "chat_join_request",
+    "chat_boost", "removed_chat_boost", "purchased_paid_media",
+    "managed_bot", "guest_message", "widget_query", "shared_widget_query",
+    "subscription",
+)
+
 
 class _DedupCache:
     def __init__(self, max_size=1024):
@@ -597,7 +611,7 @@ class Bot:
     def _collect_allowed_updates(self):
         kinds = {h.kind for h in self._handlers if h.kind != "update"}
         if any(h.kind == "update" for h in self._handlers):
-            return None
+            return list(_ALL_UPDATE_TYPES)
         return list(kinds) if kinds else None
 
     def _dispatch(self, update):
