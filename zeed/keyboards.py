@@ -1,8 +1,15 @@
-"""Keyboards with support for Bot API 9.4 colored buttons and custom emoji."""
+"""Telegram reply and inline keyboards, including Bot API 9.4–10.3 fields."""
 
 from .exceptions import ValidationError
 
-_STYLES = ("primary", "secondary", "success", "danger")
+_STYLES = ("primary", "success", "danger")
+
+
+class DisabledButton:
+    """Marker object for an inline button that is visible but does nothing."""
+
+    def to_dict(self):
+        return {}
 
 
 class InlineKeyboardButton:
@@ -10,46 +17,46 @@ class InlineKeyboardButton:
                  web_app=None, login_url=None,
                  switch_inline_query=None,
                  switch_inline_query_current_chat=None,
-                 callback_game=None, pay=None,
-                 icon_custom_emoji_id=None, style=None, **extra):
+                 switch_inline_query_chosen_chat=None,
+                 callback_game=None, pay=None, copy_text=None,
+                 disabled=None, icon_custom_emoji_id=None, style=None,
+                 **extra):
         if not text or not isinstance(text, str):
             raise ValidationError("Button text required")
         self.data = {"text": text[:64]}
-
-        if callback_data is not None:
-            self.data["callback_data"] = callback_data
-        if url is not None:
-            if not (url.startswith("https://") or url.startswith("tg://")):
-                raise ValidationError("URL must start with https:// or tg://")
-            self.data["url"] = url
-        if web_app is not None:
-            self.data["web_app"] = web_app
-        if login_url is not None:
-            self.data["login_url"] = login_url
-        if switch_inline_query is not None:
-            self.data["switch_inline_query"] = switch_inline_query
-        if switch_inline_query_current_chat is not None:
-            self.data["switch_inline_query_current_chat"] = \
-                switch_inline_query_current_chat
-        if callback_game is not None:
-            self.data["callback_game"] = callback_game
-        if pay is not None:
-            self.data["pay"] = pay
+        actions = {
+            "callback_data": callback_data, "url": url, "web_app": web_app,
+            "login_url": login_url, "switch_inline_query": switch_inline_query,
+            "switch_inline_query_current_chat": switch_inline_query_current_chat,
+            "switch_inline_query_chosen_chat": switch_inline_query_chosen_chat,
+            "callback_game": callback_game, "pay": pay, "copy_text": copy_text,
+        }
+        for key, value in actions.items():
+            if value is not None:
+                self.data[key] = _to_dict(value)
+        if url is not None and not (
+            url.startswith("https://") or url.startswith("http://")
+            or url.startswith("tg://")
+        ):
+            raise ValidationError("URL must start with https://, http:// or tg://")
         if icon_custom_emoji_id is not None:
             self.data["icon_custom_emoji_id"] = icon_custom_emoji_id
         if style is not None:
             if style not in _STYLES:
                 raise ValidationError(f"style must be one of {_STYLES}")
             self.data["style"] = style
-        self.data.update(extra)
+        if disabled is not None:
+            self.data["disabled"] = _to_dict(disabled)
+        self.data.update({k: _to_dict(v) for k, v in extra.items()})
 
     def to_dict(self):
-        return self.data
+        return dict(self.data)
 
 
 class InlineKeyboardMarkup:
-    def __init__(self, keyboard=None):
+    def __init__(self, keyboard=None, force_reply=False):
         self.keyboard = list(keyboard or [])
+        self.force_reply = force_reply
 
     def add(self, *buttons):
         self.keyboard.append([_to_dict(b) for b in buttons])
@@ -58,7 +65,10 @@ class InlineKeyboardMarkup:
     row = add
 
     def to_dict(self):
-        return {"inline_keyboard": self.keyboard}
+        result = {"inline_keyboard": self.keyboard}
+        if self.force_reply:
+            result["force_reply"] = True
+        return result
 
     def __iter__(self):
         return iter(self.keyboard)
@@ -66,39 +76,42 @@ class InlineKeyboardMarkup:
 
 class KeyboardButton:
     def __init__(self, text, request_contact=None, request_location=None,
-                 request_poll=None, web_app=None,
-                 icon_custom_emoji_id=None, style=None, **extra):
+                 request_poll=None, web_app=None, request_users=None,
+                 request_chat=None, icon_custom_emoji_id=None, **extra):
         if not text:
             raise ValidationError("Button text required")
         self.data = {"text": str(text)[:64]}
-        if request_contact is not None:
-            self.data["request_contact"] = request_contact
-        if request_location is not None:
-            self.data["request_location"] = request_location
-        if request_poll is not None:
-            self.data["request_poll"] = request_poll
-        if web_app is not None:
-            self.data["web_app"] = web_app
-        if icon_custom_emoji_id is not None:
-            self.data["icon_custom_emoji_id"] = icon_custom_emoji_id
-        if style is not None:
-            if style not in _STYLES:
-                raise ValidationError(f"style must be one of {_STYLES}")
-            self.data["style"] = style
-        self.data.update(extra)
+        values = {
+            "request_contact": request_contact,
+            "request_location": request_location,
+            "request_poll": request_poll,
+            "web_app": web_app,
+            "request_users": request_users,
+            "request_chat": request_chat,
+            "icon_custom_emoji_id": icon_custom_emoji_id,
+        }
+        for key, value in values.items():
+            if value is not None:
+                self.data[key] = _to_dict(value)
+        if "style" in extra:
+            raise ValidationError("KeyboardButton does not support style; use InlineKeyboardButton")
+        self.data.update({k: _to_dict(v) for k, v in extra.items()})
 
     def to_dict(self):
-        return self.data
+        return dict(self.data)
 
 
 class ReplyKeyboardMarkup:
     def __init__(self, resize_keyboard=True, one_time_keyboard=False,
-                 selective=False, input_field_placeholder=None):
-        self.keyboard = []
+                 selective=False, input_field_placeholder=None,
+                 is_persistent=None, keyboard=None, force_reply=False):
+        self.keyboard = list(keyboard or [])
         self.resize_keyboard = resize_keyboard
         self.one_time_keyboard = one_time_keyboard
         self.selective = selective
         self.input_field_placeholder = input_field_placeholder
+        self.is_persistent = is_persistent
+        self.force_reply = force_reply
 
     def add(self, *buttons):
         self.keyboard.append([_to_dict(b) for b in buttons])
@@ -115,6 +128,10 @@ class ReplyKeyboardMarkup:
         }
         if self.input_field_placeholder:
             d["input_field_placeholder"] = str(self.input_field_placeholder)[:64]
+        if self.is_persistent is not None:
+            d["is_persistent"] = bool(self.is_persistent)
+        if self.force_reply:
+            d["force_reply"] = True
         return d
 
 
@@ -157,8 +174,8 @@ class InlineKeyboardBuilder:
         if columns < 1:
             raise ValidationError("columns must be >= 1")
         row = []
-        for b in buttons:
-            row.append(_to_dict(b))
+        for button in buttons:
+            row.append(_to_dict(button))
             if len(row) == columns:
                 self._rows.append(row)
                 row = []

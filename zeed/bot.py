@@ -30,7 +30,7 @@ _ALL_UPDATE_TYPES = (
     "my_chat_member", "chat_member", "chat_join_request",
     "chat_boost", "removed_chat_boost", "purchased_paid_media",
     "managed_bot", "guest_message", "widget_query", "shared_widget_query",
-    "subscription",
+    "subscription", "stopped_message_generation",
 )
 
 
@@ -615,16 +615,10 @@ class Bot:
         return list(kinds) if kinds else None
 
     def _dispatch(self, update):
-        pairs = (
-            ("message", update.message),
-            ("edited_message", update.edited_message),
-            ("channel_post", update.channel_post),
-            ("edited_channel_post", update.edited_channel_post),
-            ("callback_query", update.callback_query),
-            ("inline_query", update.inline_query),
-            ("guest_message", update.guest_message),
-        )
-        for kind, obj in pairs:
+        # Iterate actual Update payload keys; this includes every Bot API 10.5
+        # event and remains forward-compatible with future Telegram additions.
+        for kind in update.event_types:
+            obj = getattr(update, kind, None)
             if obj is None:
                 continue
             for h in self._handlers:
@@ -675,3 +669,28 @@ class Bot:
         def wrapped(event, data):
             return mw(inner, event, data)
         return wrapped
+
+_UPDATE_HANDLER_TYPES = (
+    "business_connection", "business_message", "edited_business_message",
+    "deleted_business_messages", "message_reaction", "message_reaction_count",
+    "chosen_inline_result", "shipping_query", "pre_checkout_query", "poll",
+    "poll_answer", "my_chat_member", "chat_member", "chat_join_request",
+    "chat_boost", "removed_chat_boost", "purchased_paid_media",
+    "managed_bot", "widget_query", "shared_widget_query", "subscription",
+    "stopped_message_generation",
+)
+
+
+def _make_update_handler(update_kind):
+    def handler(self, *filters, state=None, **named):
+        return self._register(update_kind, filters, state, named)
+    handler.__name__ = update_kind + "_handler"
+    handler.__qualname__ = "Bot." + handler.__name__
+    handler.__doc__ = "Register a handler for the %s Bot API update." % update_kind
+    return handler
+
+
+for _update_kind in _UPDATE_HANDLER_TYPES:
+    if not hasattr(Bot, _update_kind + "_handler"):
+        setattr(Bot, _update_kind + "_handler",
+                _make_update_handler(_update_kind))

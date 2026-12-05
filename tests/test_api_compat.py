@@ -38,7 +38,7 @@ def test_generic_update_handler_dispatch():
 
     @bot.update_handler("message_reaction")
     def on_reaction(update):
-        seen.append(update.message_reaction)
+        seen.append(update.message_reaction.to_dict())
 
     bot._dispatch(Update.from_dict({
         "update_id": 2, "message_reaction": {"reaction": "👍"}

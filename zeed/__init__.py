@@ -15,7 +15,7 @@ from .types import (
     InlineQueryResultGif,
 )
 from .keyboards import (
-    ForceReply, InlineKeyboardBuilder, InlineKeyboardButton,
+    DisabledButton, ForceReply, InlineKeyboardBuilder, InlineKeyboardButton,
     InlineKeyboardMarkup, KeyboardButton, RemoveKeyboard,
     ReplyKeyboardMarkup,
 )
@@ -45,7 +45,10 @@ from .security import (
     MAX_UPLOAD_BYTES, MAX_WEBHOOK_BYTES, MAX_REGEX_LEN,
 )
 
-__version__ = "1.5.1"
+from .objects import *  # noqa: F401,F403
+from .objects import __all__ as _OBJECT_EXPORTS
+
+__version__ = "1.5.2"
 
 __all__ = [
     "Bot", "TelegramAPI", "SUPPORTED_BOT_API_VERSION",
@@ -58,7 +61,7 @@ __all__ = [
     "Checklist", "ChecklistTask", "RichMessageBlock",
     "InlineKeyboardMarkup", "InlineKeyboardButton",
     "ReplyKeyboardMarkup", "KeyboardButton",
-    "ForceReply", "RemoveKeyboard", "InlineKeyboardBuilder",
+    "ForceReply", "RemoveKeyboard", "InlineKeyboardBuilder", "DisabledButton",
     "BaseFilter", "Func", "Command", "Text", "ContentTypes",
     "ChatType", "ChatId", "UserId", "Regexp", "CallbackData",
     "CallbackDataPrefix", "InlineQueryText",
@@ -77,3 +80,5 @@ __all__ = [
     "MAX_UPLOAD_BYTES", "MAX_WEBHOOK_BYTES", "MAX_REGEX_LEN",
     "get_logger", "setup_logging", "quiet",
 ]
+
+__all__.extend(name for name in _OBJECT_EXPORTS if name not in __all__)

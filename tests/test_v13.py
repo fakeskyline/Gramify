@@ -3,6 +3,7 @@ import pytest
 
 from zeed import (
     Checklist,
+    DisabledButton,
     ChecklistTask,
     InlineKeyboardButton,
     KeyboardButton,
@@ -28,9 +29,14 @@ def test_inline_button_with_emoji():
 
 
 def test_inline_button_all_styles():
-    for s in ("primary", "secondary", "success", "danger"):
+    for s in ("primary", "success", "danger"):
         b = InlineKeyboardButton("T", callback_data="x", style=s)
         assert b.to_dict()["style"] == s
+
+
+def test_inline_button_rejects_secondary_style():
+    with pytest.raises(ValidationError):
+        InlineKeyboardButton("T", callback_data="x", style="secondary")
 
 
 def test_inline_button_bad_style():
@@ -38,9 +44,9 @@ def test_inline_button_bad_style():
         InlineKeyboardButton("T", callback_data="x", style="rainbow")
 
 
-def test_keyboard_button_with_style():
-    b = KeyboardButton("OK", style="success")
-    assert b.to_dict()["style"] == "success"
+def test_keyboard_button_rejects_inline_style():
+    with pytest.raises(ValidationError):
+        KeyboardButton("OK", style="success")
 
 
 def test_keyboard_button_with_emoji():
@@ -48,9 +54,8 @@ def test_keyboard_button_with_emoji():
     assert b.to_dict()["icon_custom_emoji_id"] == "123"
 
 
-def test_keyboard_button_bad_style():
-    with pytest.raises(ValidationError):
-        KeyboardButton("OK", style="purple")
+def test_keyboard_button_has_no_style_field():
+    assert "style" not in KeyboardButton("OK").to_dict()
 
 
 # ─── Checklist ───
@@ -184,3 +189,8 @@ def test_chat_is_forum():
         "text": "hi",
     })
     assert m.chat.is_forum is True
+
+
+def test_inline_button_disabled_marker():
+    button = InlineKeyboardButton("Unavailable", disabled=DisabledButton())
+    assert button.to_dict()["disabled"] == {}

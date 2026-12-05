@@ -375,3 +375,53 @@ from .keyboards import (  # noqa: E402, F401
     KeyboardButton, ReplyKeyboardMarkup,
     ForceReply, RemoveKeyboard,
 )
+
+# Dedicated runtime models for the Bot API update payloads.
+from .objects import object_from_dict as _object_from_dict
+
+_UPDATE_MODEL_NAMES = {
+    "business_connection": "BusinessConnection",
+    "deleted_business_messages": "BusinessMessagesDeleted",
+    "message_reaction": "MessageReactionUpdated",
+    "message_reaction_count": "MessageReactionCountUpdated",
+    "widget_query": "WidgetQuery",
+    "shared_widget_query": "SharedWidgetQuery",
+    "purchased_paid_media": "PaidMediaPurchased",
+    "poll_answer": "PollAnswer",
+    "my_chat_member": "ChatMemberUpdated",
+    "chat_member": "ChatMemberUpdated",
+    "chat_join_request": "ChatJoinRequest",
+    "chat_boost": "ChatBoostUpdated",
+    "removed_chat_boost": "ChatBoostRemoved",
+    "managed_bot": "ManagedBotUpdated",
+    "subscription": "BotSubscriptionUpdated",
+    "stopped_message_generation": "MessageGenerationStopped",
+    "shipping_query": "ShippingQuery",
+    "pre_checkout_query": "PreCheckoutQuery",
+    "chosen_inline_result": "ChosenInlineResult",
+    "poll": "Poll",
+    "guest_message": "GuestMessage",
+}
+
+
+def _typed_update_from_dict(cls, data):
+    update = cls(update_id=data["update_id"], raw=data)
+    for key, value in data.items():
+        if key == "update_id":
+            continue
+        if key in ("message", "edited_message", "channel_post",
+                   "edited_channel_post", "business_message",
+                   "edited_business_message"):
+            model = Message.from_dict(value)
+        elif key == "callback_query":
+            model = CallbackQuery.from_dict(value)
+        elif key == "inline_query":
+            model = InlineQuery.from_dict(value)
+        else:
+            model_name = _UPDATE_MODEL_NAMES.get(key)
+            model = _object_from_dict(model_name, value) if model_name else value
+        setattr(update, key, model)
+    return update
+
+
+Update.from_dict = classmethod(_typed_update_from_dict)

@@ -5,7 +5,7 @@ JSON, and Telegram bots from scratch, and explains every design decision
 inside `zeed`. Read it end-to-end once — you will understand not just
 this library, but how any Telegram bot framework works under the hood.
 
-Current version: **1.5.1**
+Current version: **1.5.2**
 
 ---
 
@@ -1060,7 +1060,7 @@ Both work. Pick the one that makes your code shorter.
 
 ## 17. Bot API 6.0-10.5 compatibility
 
-`zeed 1.5.1` supports the Bot API 6.0–10.5 method surface.
+`zeed 1.5.2` supports the Bot API 6.0–10.5 method surface.
 
 ### 17.1 Colored buttons and custom emoji (Bot API 9.4)
 
@@ -1255,10 +1255,30 @@ until Zeed updates its current update-type list.
 - **10.4:** HTML widgets and widget queries.
 - **10.5:** bot settings and callback-query delivery modes.
 
-### 17.12 Limitations of streaming and ephemeral messages
+### 17.12 Typed models and specialized Update handlers
+
+Known Bot API object names are exported as separate model classes from
+`zeed.objects` and the top-level `zeed` package. For example,
+`BusinessConnection`, `WidgetQuery`, `MessageReactionUpdated`, and
+`BotSubscriptionUpdated` can be used in handler annotations. Each model
+retains fields supplied by Telegram, including fields unknown to the current
+release, and exposes `to_dict()` for serialization.
+
+Every Update category documented through Bot API 10.5 has a dedicated
+decorator, including `business_connection_handler`,
+`message_reaction_handler`, `widget_query_handler`,
+`shared_widget_query_handler`, `subscription_handler`, and
+`stopped_message_generation_handler`. The generic `update_handler`
+remains available for unrecognized future update types.
+
+Inline keyboard buttons accept exactly Telegram's documented color styles:
+`primary`, `success`, and `danger`. The `disabled` property accepts
+`DisabledButton()`. Reply-keyboard buttons do not support `style`.
+
+### 17.13 Limitations of streaming and ephemeral messages
 
 Both methods have **strict chat-type requirements** that Telegram enforces
-server-side. `zeed 1.5.1` validates them **before** sending the request,
+server-side. `zeed 1.5.2` validates them **before** sending the request,
 so you get a `ValidationError` instead of a cryptic HTTP 400.
 
 #### `send_message_draft` — private chats only
@@ -1330,7 +1350,7 @@ disappears and the final message appears as a new message in the chat.
 
 ## 18. Installation, transports, and releases
 
-Zeed **1.5.1** is distributed exclusively through GitHub Releases. Each
+Zeed **1.5.2** is distributed exclusively through GitHub Releases. Each
 version has a source archive (`.tar.gz`) attached to its GitHub Release.
 The PyPI project page is an outdated listing and will remain outdated because
 the maintainer no longer has access to the PyPI account. Do not install Zeed
@@ -1340,13 +1360,13 @@ GitHub release instead.
 Install the current release:
 
 ```bash
-python -m pip install --upgrade https://github.com/fakeskyline/zeed/releases/download/v1.5.1/zeed-1.5.1.tar.gz
+python -m pip install --upgrade https://github.com/fakeskyline/zeed/releases/download/v1.5.2/zeed-1.5.2.tar.gz
 ```
 
 To install the optional Requests transport too:
 
 ```bash
-python -m pip install --upgrade "zeed[requests] @ https://github.com/fakeskyline/zeed/releases/download/v1.5.1/zeed-1.5.1.tar.gz"
+python -m pip install --upgrade "zeed[requests] @ https://github.com/fakeskyline/zeed/releases/download/v1.5.2/zeed-1.5.2.tar.gz"
 ```
 
 ### HTTP transport selection

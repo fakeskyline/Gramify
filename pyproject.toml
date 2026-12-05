@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zeed"
-version = "1.5.1"
+version = "1.5.2"
 description = "Fast, dependency-light Telegram Bot API framework with optional transport fallback"
 readme = "README.md"
 requires-python = ">=3.9"

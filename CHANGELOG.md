@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.5.2] — 2026-12-05
+
+### Added
+
+- Distinct runtime model classes for documented Bot API object types, with lossless field preservation and dictionary serialization.
+- Dedicated handler decorators for all Update categories documented in Bot API 10.5, including business, reaction, widget, subscription, and message-generation events.
+- Typed event payload conversion for newer Update categories.
+- Disabled inline buttons through DisabledButton and newer inline button fields.
+
+### Fixed
+
+- Corrected inline keyboard styles to Telegram's supported values: primary, success, and danger.
+- Removed the unsupported style option from reply-keyboard buttons.
+- Expanded dispatch to iterate actual Update payload fields rather than a hard-coded subset.
+- Added stopped_message_generation to the explicit allowed-update list.
+- Updated installation links and documentation to version 1.5.2.
+
+### Compatibility note
+
+- Telegram object payloads remain open records. Known object types have distinct runtime classes and retain unknown fields; field-by-field static annotations and parameter-level signatures for every Bot API method are not yet generated. Dynamic method calls remain available for the complete endpoint surface.
+
 ## [1.5.1] — 2026-12-05
 
 ### Changed

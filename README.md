@@ -24,13 +24,13 @@ Zeed is distributed **only through GitHub Releases**. Install the latest
 release directly from its source archive:
 
 ```bash
-python -m pip install --upgrade https://github.com/fakeskyline/zeed/releases/download/v1.5.1/zeed-1.5.1.tar.gz
+python -m pip install --upgrade https://github.com/fakeskyline/zeed/releases/download/v1.5.2/zeed-1.5.2.tar.gz
 ```
 
 To install the optional Requests transport fallback as well:
 
 ```bash
-python -m pip install --upgrade "zeed[requests] @ https://github.com/fakeskyline/zeed/releases/download/v1.5.1/zeed-1.5.1.tar.gz"
+python -m pip install --upgrade "zeed[requests] @ https://github.com/fakeskyline/zeed/releases/download/v1.5.2/zeed-1.5.2.tar.gz"
 ```
 
 Requires Python 3.9+.
@@ -205,7 +205,7 @@ still validates method parameters and availability server-side.
 
 ### Chat-type limitations
 
-Two of the newest methods are restricted by Telegram, and `zeed 1.5.1`
+Two of the newest methods are restricted by Telegram, and `zeed 1.5.2`
 checks this **before** the request:
 
 | Method | Only works in |
@@ -215,6 +215,36 @@ checks this **before** the request:
 
 Invalid input raises `ValidationError` with a clear message instead of
 a cryptic HTTP 400.
+
+### Typed Telegram objects and event handlers
+
+Known Bot API objects have distinct model classes. For example:
+
+```python
+from zeed import Bot, BusinessConnection, WidgetQuery
+
+@bot.business_connection_handler()
+def on_business(connection: BusinessConnection):
+    print(connection.id, connection.user)
+
+@bot.widget_query_handler()
+def on_widget(query: WidgetQuery):
+    print(query.id, query.data)
+
+@bot.stopped_message_generation_handler()
+def on_stop(event):
+    print(event)
+```
+
+All documented Update types from Bot API 6.0–10.5 have dedicated handler
+decorators. The generic `@bot.update_handler()` remains available for events
+that are not yet known to this release. Model instances preserve unrecognized
+fields and can be converted back to JSON-compatible dictionaries with
+`to_dict()`.
+
+`InlineKeyboardButton.style` accepts only `primary`, `success`, and
+`danger`. `KeyboardButton` does not have a style field. Disabled inline
+buttons use `DisabledButton()`.
 
 ## Security
 
@@ -247,7 +277,7 @@ Requests after a transport-level failure if Requests is installed. Select
 Install the fallback from the same GitHub Release archive with:
 
 ```bash
-python -m pip install --upgrade "zeed[requests] @ https://github.com/fakeskyline/zeed/releases/download/v1.5.1/zeed-1.5.1.tar.gz"
+python -m pip install --upgrade "zeed[requests] @ https://github.com/fakeskyline/zeed/releases/download/v1.5.2/zeed-1.5.2.tar.gz"
 ```
 
 Requests itself uses urllib3 internally, so this can help with zeed's direct
