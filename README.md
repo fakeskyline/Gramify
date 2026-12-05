@@ -205,7 +205,7 @@ still validates method parameters and availability server-side.
 
 ### Chat-type limitations
 
-Two of the newest methods are restricted by Telegram, and `zeed 1.3.1`
+Two of the newest methods are restricted by Telegram, and `zeed 1.5.1`
 checks this **before** the request:
 
 | Method | Only works in |
@@ -244,13 +244,18 @@ The default backend is `auto`: zeed uses urllib3 first and switches to
 Requests after a transport-level failure if Requests is installed. Select
 `http_backend="urllib3"` or `http_backend="requests"` to force a backend.
 
-Install the fallback with `pip install "zeed[requests]"`. Requests itself uses
-urllib3 internally, so this can help with zeed's direct client path or
-compatibility problems; it cannot bypass an unavailable/broken urllib3 package,
-a network or proxy restriction, or a Telegram outage. Since a transport error
-can happen after a POST reached Telegram, automatic fallback can rarely repeat
-a request. Use `http_backend="urllib3"` to disable fallback where duplicate
-POSTs are unacceptable.
+Install the fallback from the same GitHub Release archive with:
+
+```bash
+python -m pip install --upgrade "zeed[requests] @ https://github.com/fakeskyline/zeed/releases/download/v1.5.1/zeed-1.5.1.tar.gz"
+```
+
+Requests itself uses urllib3 internally, so this can help with zeed's direct
+client path or compatibility problems; it cannot bypass an unavailable/broken
+urllib3 package, a network or proxy restriction, or a Telegram outage. Since a
+transport error can happen after a POST reached Telegram, automatic fallback
+can rarely repeat a request. Use `http_backend="urllib3"` to disable fallback
+where duplicate POSTs are unacceptable.
 
 ## Native acceleration
 
