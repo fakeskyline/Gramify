@@ -62,6 +62,8 @@ class TelegramObject:
         return f"{type(self).__name__}({values})"
 
     def __eq__(self, other):
+        if isinstance(other, dict):
+            return self.to_dict() == other
         return type(self) is type(other) and self.to_dict() == other.to_dict()
 
 
