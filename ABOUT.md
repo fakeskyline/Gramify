@@ -1078,7 +1078,7 @@ kb = InlineKeyboardMarkup().row(
 bot.send_message(chat_id, "Choose:", reply_markup=kb)
 ```
 
-**Available styles:** `primary`, `secondary`, `success`, `danger`.
+**Available styles:** `primary`, `success`, `danger`.
 
 **Custom emoji** requires the bot owner to have Telegram Premium:
 
@@ -1276,7 +1276,7 @@ remains available for unrecognized future update types.
 
 Inline keyboard buttons accept exactly Telegram's documented color styles:
 `primary`, `success`, and `danger`. The `disabled` property accepts
-`DisabledButton()`. Reply-keyboard buttons do not support `style`.
+`DisabledButton()`. Both inline and reply keyboard buttons support the same three styles.
 
 ### 17.13 Limitations of streaming and ephemeral messages
 

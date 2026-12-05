@@ -242,9 +242,9 @@ that are not yet known to this release. Model instances preserve unrecognized
 fields and can be converted back to JSON-compatible dictionaries with
 `to_dict()`. The signatures are provided by `zeed/bot.pyi` and the `py.typed` marker; runtime requests still use Zeed's synchronous transport.
 
-`InlineKeyboardButton.style` accepts only `primary`, `success`, and
-`danger`. `KeyboardButton` does not have a style field. Disabled inline
-buttons use `DisabledButton()`.
+`InlineKeyboardButton.style` and `KeyboardButton.style` accept only
+`primary`, `success`, and `danger`. Disabled inline buttons use
+`DisabledButton()`.
 
 ## Security
 

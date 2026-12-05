@@ -77,7 +77,8 @@ class InlineKeyboardMarkup:
 class KeyboardButton:
     def __init__(self, text, request_contact=None, request_location=None,
                  request_poll=None, web_app=None, request_users=None,
-                 request_chat=None, icon_custom_emoji_id=None, **extra):
+                 request_chat=None, request_managed_bot=None,
+                 icon_custom_emoji_id=None, style=None, **extra):
         if not text:
             raise ValidationError("Button text required")
         self.data = {"text": str(text)[:64]}
@@ -88,13 +89,16 @@ class KeyboardButton:
             "web_app": web_app,
             "request_users": request_users,
             "request_chat": request_chat,
+            "request_managed_bot": request_managed_bot,
             "icon_custom_emoji_id": icon_custom_emoji_id,
         }
         for key, value in values.items():
             if value is not None:
                 self.data[key] = _to_dict(value)
-        if "style" in extra:
-            raise ValidationError("KeyboardButton does not support style; use InlineKeyboardButton")
+        if style is not None:
+            if style not in _STYLES:
+                raise ValidationError(f"style must be one of {_STYLES}")
+            self.data["style"] = style
         self.data.update({k: _to_dict(v) for k, v in extra.items()})
 
     def to_dict(self):

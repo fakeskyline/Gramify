@@ -12,7 +12,7 @@
 ### Fixed
 
 - Corrected inline keyboard styles to Telegram's supported values: primary, success, and danger.
-- Removed the unsupported style option from reply-keyboard buttons.
+- Added the documented `style` field to both inline and reply keyboard buttons; only `primary`, `success`, and `danger` are accepted.
 - Expanded dispatch to iterate actual Update payload fields rather than a hard-coded subset.
 - Added stopped_message_generation to the explicit allowed-update list.
 - Updated installation links and documentation to version 1.5.2.

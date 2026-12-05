@@ -44,9 +44,15 @@ def test_inline_button_bad_style():
         InlineKeyboardButton("T", callback_data="x", style="rainbow")
 
 
-def test_keyboard_button_rejects_inline_style():
+def test_keyboard_button_all_styles():
+    for style in ("primary", "success", "danger"):
+        button = KeyboardButton("OK", style=style)
+        assert button.to_dict()["style"] == style
+
+
+def test_keyboard_button_rejects_secondary_style():
     with pytest.raises(ValidationError):
-        KeyboardButton("OK", style="success")
+        KeyboardButton("OK", style="secondary")
 
 
 def test_keyboard_button_with_emoji():
@@ -54,7 +60,7 @@ def test_keyboard_button_with_emoji():
     assert b.to_dict()["icon_custom_emoji_id"] == "123"
 
 
-def test_keyboard_button_has_no_style_field():
+def test_keyboard_button_style_is_optional():
     assert "style" not in KeyboardButton("OK").to_dict()
 
 
