@@ -27,7 +27,7 @@ Current version: **1.5.1**
 14. [Deploying a bot](#14-deploying-a-bot)
 15. [Inline mode and extra methods](#15-inline-mode-and-extra-methods)
 16. [Conversation handler](#16-conversation-handler)
-17. [Bot API 6.0–10.5 compatibility](#17-bot-api-60–105-compatibility)
+17. [Bot API 6.0-10.5 compatibility](#17-bot-api-60-105-compatibility)
 18. [Installation, transports, and releases](#18-installation-transports-and-releases)
 19. [Further reading](#19-further-reading)
 ---
@@ -1058,7 +1058,7 @@ Both work. Pick the one that makes your code shorter.
 
 ---
 
-## 17. Bot API 6.0–10.5 compatibility
+## 17. Bot API 6.0-10.5 compatibility
 
 `zeed 1.5.1` supports the Bot API 6.0–10.5 method surface.
 
