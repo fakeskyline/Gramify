@@ -1,8 +1,8 @@
-"""Tests for zeed 1.3.1 validation fixes."""
+"""Tests for gramify 1.3.1 validation fixes."""
 import pytest
 
-from zeed import Bot
-from zeed.exceptions import ValidationError
+from gramify import Bot
+from gramify.exceptions import ValidationError
 
 
 @pytest.fixture
