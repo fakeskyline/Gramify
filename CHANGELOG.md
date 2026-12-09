@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.5.4] — 2026-12-09
+
+### Fixed
+
+- Inject an `FSMContext` into `data["state"]` for handlers with a data argument, even when no `state=` filter is configured.
+- Correct FSM key derivation for callback queries by using the associated message chat, so callback and message handlers share the same state.
+- Provide FSM context to generic update handlers as well.
+- Preserve explicitly supplied falsey storage instances instead of silently replacing them with `MemoryStorage`.
+
+### Improved
+
+- Made `update_data()` atomic in the built-in Memory, File, and SQLite storages; SQLite uses a transaction and retains the current state.
+- Added regression tests for automatic FSM context injection, callback key consistency, custom storage, and storage data updates.
+- Clarified default FSM initialization and custom persistent storage setup in README and ABOUT.
+
 ## [1.5.3] — 2026-12-05
 
 ### Changed
