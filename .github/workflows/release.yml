@@ -21,8 +21,8 @@ jobs:
         run: |
           archive="$(find dist -maxdepth 1 -name '*.tar.gz' -print -quit)"
           test -n "$archive"
-          cp "$archive" dist/zeed.tar.gz
-          for file in "$archive" dist/zeed.tar.gz; do
+          cp "$archive" dist/gramify.tar.gz
+          for file in "$archive" dist/gramify.tar.gz; do
             sha256sum "$file" > "$file.sha256"
             cosign sign-blob --yes --bundle "$file.sigstore.json" "$file"
           done
