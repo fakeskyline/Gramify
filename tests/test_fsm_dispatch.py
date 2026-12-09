@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from zeed import Bot, FSMContext, FileStorage, MemoryStorage, SQLiteStorage, State, StatesGroup
+from gramify import Bot, FSMContext, FileStorage, MemoryStorage, SQLiteStorage, State, StatesGroup
 
 
 class Form(StatesGroup):
