@@ -1,5 +1,5 @@
-from zeed import Command, ContentTypes, CallbackData, Regexp, Text
-from zeed.types import CallbackQuery, Message
+from gramify import Command, ContentTypes, CallbackData, Regexp, Text
+from gramify.types import CallbackQuery, Message
 
 
 def _msg(text=None, **extra):
