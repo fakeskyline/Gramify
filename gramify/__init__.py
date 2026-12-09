@@ -1,9 +1,9 @@
-"""zeed — Telegram Bot API framework built on urllib3."""
+"""gramify — Telegram Bot API framework built on urllib3."""
 from .api import (TelegramAPI, SUPPORTED_BOT_API_VERSION,
                    MIN_SUPPORTED_BOT_API_VERSION)
 from .bot import Bot
 from .exceptions import (
-    TelegramError, ZeedError, SecurityError,
+    TelegramError, GramifyError, SecurityError,
     ValidationError, WebhookError,
 )
 from .logger import get_logger, setup_logging, quiet
@@ -53,7 +53,7 @@ __version__ = "1.5.4"
 __all__ = [
     "Bot", "TelegramAPI", "SUPPORTED_BOT_API_VERSION",
     "MIN_SUPPORTED_BOT_API_VERSION",
-    "ZeedError", "TelegramError", "SecurityError",
+    "GramifyError", "TelegramError", "SecurityError",
     "ValidationError", "WebhookError",
     "Update", "Message", "Chat", "User", "CallbackQuery",
     "InlineQuery", "InlineQueryResultArticle",

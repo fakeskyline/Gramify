@@ -1,7 +1,7 @@
-"""Static typing interface for Zeed's synchronous Bot client.
+"""Static typing interface for Gramify's synchronous Bot client.
 
 The Telegram Bot API endpoint signatures are generated from aiogram 3.34.0,
-which implements Bot API 10.5, and adapted to Zeed's synchronous interface.
+which implements Bot API 10.5, and adapted to Gramify's synchronous interface.
 Runtime code is in bot.py.
 """
 from typing import Any, Callable, Iterable, Literal, Mapping, Optional, Sequence, Union

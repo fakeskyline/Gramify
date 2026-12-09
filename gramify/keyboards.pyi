@@ -1,4 +1,4 @@
-"""Static types for Zeed keyboard builders and Telegram keyboard objects."""
+"""Static types for Gramify keyboard builders and Telegram keyboard objects."""
 from typing import Any, Literal, Sequence
 
 ButtonStyle = Literal["primary", "success", "danger"]

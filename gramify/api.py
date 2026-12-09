@@ -6,7 +6,7 @@ MIN_SUPPORTED_BOT_API_VERSION = "6.0"
 
 
 def _serialize(value):
-    """Convert Zeed data objects into JSON-compatible Bot API values."""
+    """Convert Gramify data objects into JSON-compatible Bot API values."""
     if hasattr(value, "to_dict") and callable(value.to_dict):
         return _serialize(value.to_dict())
     if isinstance(value, dict):
@@ -29,7 +29,7 @@ from .security import MAX_UPLOAD_BYTES, safe_filename
 from .logger import get_logger
 from ._fastpath import camel_case
 
-log = get_logger("zeed.api")
+log = get_logger("gramify.api")
 
 
 def _camel(name):
@@ -86,7 +86,7 @@ class TelegramAPI:
 
     def _activate_requests(self):
         if requests is None:
-            raise ImportError('Install fallback with pip install "zeed[requests]".')
+            raise ImportError('Install fallback with pip install "gramify[requests]".')
         self._requests_session = requests.Session()
         adapter = requests.adapters.HTTPAdapter(
             pool_connections=self.pool_size, pool_maxsize=self.pool_size,

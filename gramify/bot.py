@@ -17,7 +17,7 @@ from .security import safe_path, check_size, validate_text
 from .types import Message, Update, User
 from .utils import split_message
 
-log = get_logger("zeed")
+log = get_logger("gramify")
 
 # Update names documented by Telegram Bot API 10.5. Explicitly requesting
 # this list also enables update categories excluded from Telegram defaults.

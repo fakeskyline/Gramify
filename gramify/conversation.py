@@ -13,7 +13,7 @@ import time
 
 from .logger import get_logger
 
-log = get_logger("zeed.conversation")
+log = get_logger("gramify.conversation")
 
 
 class _ConversationCancelled(Exception):

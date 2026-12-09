@@ -1,8 +1,8 @@
-class ZeedError(Exception):
+class GramifyError(Exception):
     pass
 
 
-class TelegramError(ZeedError):
+class TelegramError(GramifyError):
     def __init__(self, description, error_code=None, response=None):
         msg = f"[{error_code}] {description}" if error_code else description
         super().__init__(msg)
@@ -11,13 +11,13 @@ class TelegramError(ZeedError):
         self.response = response
 
 
-class SecurityError(ZeedError):
+class SecurityError(GramifyError):
     pass
 
 
-class ValidationError(ZeedError):
+class ValidationError(GramifyError):
     pass
 
 
-class WebhookError(ZeedError):
+class WebhookError(GramifyError):
     pass
