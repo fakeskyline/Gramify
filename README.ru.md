@@ -188,8 +188,8 @@ result = bot.call("someNewMethod", required_parameter="value")
 
 ## Документация
 
-- [Полное руководство для начинающих (ABOUT.md)](ABOUT.md)
-- [История изменений](CHANGELOG.md)
+- [Полное руководство для начинающих (ABOUT.ru.md)](ABOUT.md)
+- [История изменений](CHANGELOG.ru.md)
 - [Нативное расширение](native/README.md)
 - [Пример echo-бота](examples/echo_bot.py)
 
