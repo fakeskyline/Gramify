@@ -1,8 +1,8 @@
 import json
 import pytest
 import urllib3
-from zeed.api import TelegramAPI, _camel
-from zeed.exceptions import TelegramError
+from gramify.api import TelegramAPI, _camel
+from gramify.exceptions import TelegramError
 
 class FakeResponse:
     def __init__(self, data):
