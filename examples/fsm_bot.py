@@ -1,4 +1,4 @@
-from zeed import Bot, RemoveKeyboard, State, StatesGroup
+from gramify import Bot, RemoveKeyboard, State, StatesGroup
 
 TOKEN = "YOUR_TOKEN_HERE"
 bot = Bot(TOKEN, parse_mode="HTML")
