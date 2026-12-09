@@ -5,7 +5,7 @@ JSON, and Telegram bots from scratch, and explains every design decision
 inside `zeed`. Read it end-to-end once — you will understand not just
 this library, but how any Telegram bot framework works under the hood.
 
-Current version: **1.5.3**
+Current version: **1.5.4**
 
 ---
 
@@ -489,14 +489,15 @@ user_data[user_id] = {"step": "ask_name"}
 `zeed` FSM does this properly:
 
 ```python
-from zeed import State, StatesGroup, MemoryStorage
+from zeed import State, StatesGroup, SQLiteStorage
 
 class Form(StatesGroup):
     name = State()
     age = State()
     city = State()
 
-bot = Bot(TOKEN, storage=MemoryStorage())
+bot = Bot(TOKEN)  # MemoryStorage is enabled by default
+# For persistent state across restarts, use: bot = Bot(TOKEN, storage=SQLiteStorage("fsm.db"))
 
 @bot.message_handler(commands=["start"])
 def start(msg, data):
@@ -512,7 +513,11 @@ def on_name(msg, data):
 
 Note the second parameter `data`. `zeed` inspects your function
 signature — if it has 2 or more parameters, the second one is a context
-dict with `bot`, `state`, and `update`.
+dict with `bot`, `state`, and `update`. In **Zeed 1.5.4**, `data["state"]`
+is always an `FSMContext` for registered event handlers that receive
+`data`, even if the handler does not declare a `state=` filter. The bot
+creates `MemoryStorage` by default; pass `storage=SQLiteStorage("fsm.db")`
+or another storage explicitly only when you want a different backend.
 
 ### Storage backends
 
