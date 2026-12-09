@@ -22,6 +22,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: matrix.python-version == '3.12'
         with:
-          name: zeed-source-tar-gz
+          name: gramify-source-tar-gz
           path: dist/*.tar.gz
           if-no-files-found: error
