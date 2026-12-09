@@ -1,4 +1,4 @@
-from zeed import Bot, InlineKeyboardButton, InlineKeyboardMarkup
+from gramify import Bot, InlineKeyboardButton, InlineKeyboardMarkup
 
 TOKEN = "YOUR_TOKEN_HERE"
 
