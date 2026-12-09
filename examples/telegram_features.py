@@ -1,4 +1,4 @@
-"""Demo of zeed 1.3.0 features: colored buttons, checklists, drafts,
+"""Demo of gramify 1.3.0 features: colored buttons, checklists, drafts,
 ephemeral messages, rich messages.
 
 Run: python examples/telegram_features.py
@@ -6,7 +6,7 @@ Run: python examples/telegram_features.py
 import logging
 import time
 
-from zeed import (
+from gramify import (
     Bot,
     Checklist,
     ChecklistTask,
