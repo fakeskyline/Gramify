@@ -1,7 +1,7 @@
-"""Tests for zeed 1.3.0 features (Bot API 9.0-10.3)."""
+"""Tests for gramify 1.3.0 features (Bot API 9.0-10.3)."""
 import pytest
 
-from zeed import (
+from gramify import (
     Checklist,
     DisabledButton,
     ChecklistTask,
@@ -12,7 +12,7 @@ from zeed import (
     Message,
     Update,
 )
-from zeed.exceptions import ValidationError
+from gramify.exceptions import ValidationError
 
 
 # ─── Colored buttons and custom emoji ───
