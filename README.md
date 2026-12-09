@@ -71,6 +71,8 @@ Run it with `python bot.py`. Never commit your bot token to GitHub.
 
 ## FSM example
 
+`Bot` creates a `MemoryStorage` automatically. You do not need to initialize FSM separately. Every handler that accepts the second `data` argument receives an `FSMContext` at `data["state"]`, even when the handler has no `state=` filter.
+
 ```python
 from zeed import Bot, State, StatesGroup
 
@@ -167,10 +169,7 @@ submits updates to the pool. Handlers may overlap and finish out of order.
 Threads can help with I/O-bound handlers; the Python GIL limits parallel
 execution of CPU-bound Python code.
 
-Built-in FSM storages lock individual storage operations, but an entire
-handler or `update_data()` read-modify-write sequence is not an atomic
-transaction. Use per-user/per-chat synchronization if multiple worker
-threads may mutate the same state.
+Built-in FSM storages make each `update_data()` read-modify-write operation atomic (thread-safe; SQLite also uses a database transaction). A sequence of separate calls such as `set_state()` followed by `update_data()`, or a whole handler, is not one transaction. With multiple polling workers, handlers for the same user can overlap; use per-user/per-chat synchronization when you need ordered state transitions.
 
 ## Features
 
