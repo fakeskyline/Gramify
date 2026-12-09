@@ -1,11 +1,11 @@
-# About zeed — Learn Python & Bots From Zero
+# About gramify — Learn Python & Bots From Zero
 
 This document is a full beginner's guide. It teaches you Python, HTTP,
 JSON, and Telegram bots from scratch, and explains every design decision
-inside `zeed`. Read it end-to-end once — you will understand not just
+inside `gramify`. Read it end-to-end once — you will understand not just
 this library, but how any Telegram bot framework works under the hood.
 
-Current version: **1.5.4**
+Current version: **1.5.5**
 
 ---
 
@@ -16,7 +16,7 @@ Current version: **1.5.4**
 3. [HTTP in 10 minutes](#3-http-in-10-minutes)
 4. [JSON and data](#4-json-and-data)
 5. [How Telegram Bot API works](#5-how-telegram-bot-api-works)
-6. [Reading the zeed source](#6-reading-the-zeed-source)
+6. [Reading the gramify source](#6-reading-the-gramify-source)
 7. [Writing your first bot](#7-writing-your-first-bot)
 8. [Handlers, filters, and dispatch](#8-handlers-filters-and-dispatch)
 9. [Finite State Machines (FSM)](#9-finite-state-machines-fsm)
@@ -172,7 +172,7 @@ def hello():
 hello()   # prints "calling hello", then "hi"
 ```
 
-`@bot.message_handler(...)` in `zeed` is a decorator. It registers
+`@bot.message_handler(...)` in `gramify` is a decorator. It registers
 your function so the bot calls it when a matching message arrives.
 
 ### 2.10 Type hints
@@ -229,11 +229,11 @@ HTTP.
 ### 3.4 Keep-alive
 
 Opening a new TCP + TLS connection per request is slow (~100 ms).
-`urllib3` keeps connections alive in a **pool**. `zeed` uses
+`urllib3` keeps connections alive in a **pool**. `gramify` uses
 `PoolManager` with `pool_size` connections. This is why it can be
 faster than naive code that opens a new connection every time.
 
-Starting from `zeed 1.1.1`, `PoolManager` is configured with
+Starting from `gramify 1.1.1`, `PoolManager` is configured with
 `block=True` (wait for a free connection), `TCP_NODELAY` (disable
 Nagle's algorithm for small JSON payloads), and `SO_KEEPALIVE`
 (keep connections open). Together these reduce latency and jitter.
@@ -266,7 +266,7 @@ data = json.loads('{"a": 1}')    # str to dict
 text = json.dumps({"a": 1})      # dict to str
 ```
 
-`zeed` parses every Telegram response into Python **dataclasses**
+`gramify` parses every Telegram response into Python **dataclasses**
 (`Message`, `Chat`, `User`, `CallbackQuery`) so you can write
 `msg.text` instead of `msg["text"]`.
 
@@ -319,7 +319,7 @@ before that offset and never returns it again.
 ### 5.4 Method names are camelCase
 
 Telegram API uses `getMe`, `sendMessage`, `getUpdates`. Python convention
-is `get_me`, `send_message`. `zeed` exposes the Python name and
+is `get_me`, `send_message`. `gramify` exposes the Python name and
 converts automatically via `_camel()` in `api.py`. This is a common
 source of confusion — if you get `404 Not Found`, check that the method
 name is being converted correctly.
@@ -332,15 +332,15 @@ Telegram limits:
 - ~20 messages per minute to a group
 - 429 Too Many Requests comes with `retry_after` seconds
 
-`zeed` does **not** retry on 429 by default. You should catch the
+`gramify` does **not** retry on 429 by default. You should catch the
 error and sleep before retrying. An unbounded retry loop would make
 things worse, not better.
 
 ---
 
-## 6. Reading the zeed source
+## 6. Reading the gramify source
 
-Open the `zeed/` folder and read files in this order:
+Open the `gramify/` folder and read files in this order:
 
 1. **`exceptions.py`** — what can go wrong
 2. **`security.py`** — all safety helpers
@@ -364,7 +364,7 @@ your own framework.
 ## 7. Writing your first bot
 
 ```python
-from zeed import Bot
+from gramify import Bot
 
 TOKEN = "1234567890:AAHxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 bot = Bot(TOKEN, parse_mode="HTML")
@@ -400,7 +400,7 @@ A **handler** is `(kind, function, filter, state)`.
 `edited_channel_post`, `callback_query`, `inline_query`.
 
 A **filter** decides whether a handler should run for a given update.
-`zeed` supports both keyword filters:
+`gramify` supports both keyword filters:
 
 ```python
 @bot.message_handler(commands=["start"], chat_types=["private"])
@@ -409,7 +409,7 @@ A **filter** decides whether a handler should run for a given update.
 and filter objects:
 
 ```python
-from zeed import Command, ChatType
+from gramify import Command, ChatType
 
 @bot.message_handler(Command("start") & ChatType("private"))
 ```
@@ -486,10 +486,10 @@ user_data = {}
 user_data[user_id] = {"step": "ask_name"}
 ```
 
-`zeed` FSM does this properly:
+`gramify` FSM does this properly:
 
 ```python
-from zeed import State, StatesGroup, SQLiteStorage
+from gramify import State, StatesGroup, SQLiteStorage
 
 class Form(StatesGroup):
     name = State()
@@ -511,9 +511,9 @@ def on_name(msg, data):
     bot.send_message(msg.chat.id, "Your age?")
 ```
 
-Note the second parameter `data`. `zeed` inspects your function
+Note the second parameter `data`. `gramify` inspects your function
 signature — if it has 2 or more parameters, the second one is a context
-dict with `bot`, `state`, and `update`. In **Zeed 1.5.4**, `data["state"]`
+dict with `bot`, `state`, and `update`. In **Gramify 1.5.5**, `data["state"]`
 is always an `FSMContext` for registered event handlers that receive
 `data`, even if the handler does not declare a `state=` filter. The bot
 creates `MemoryStorage` by default; pass `storage=SQLiteStorage("fsm.db")`
@@ -555,7 +555,7 @@ Use cases:
 Example:
 
 ```python
-from zeed import ThrottlingMiddleware
+from gramify import ThrottlingMiddleware
 
 bot.middleware(ThrottlingMiddleware(rate=1.0))   # max 1 msg/sec/user
 ```
@@ -563,7 +563,7 @@ bot.middleware(ThrottlingMiddleware(rate=1.0))   # max 1 msg/sec/user
 Custom middleware:
 
 ```python
-from zeed import BaseMiddleware
+from gramify import BaseMiddleware
 
 class BanCheck(BaseMiddleware):
     def __init__(self, banned):
@@ -612,10 +612,10 @@ POST https://yourdomain.com/webhook   <- Telegram pushes updates here
 
 **Cons**: needs public HTTPS URL, certificate, server infrastructure.
 
-`zeed` provides `WebhookServer` on top of `http.server`:
+`gramify` provides `WebhookServer` on top of `http.server`:
 
 ```python
-from zeed import WebhookServer
+from gramify import WebhookServer
 
 bot = Bot(TOKEN)
 server = WebhookServer(
@@ -630,7 +630,7 @@ server.start(blocking=True)
 ```
 
 **Always set `secret_token`.** Telegram sends it in a header. If the
-header is missing or wrong, `zeed` returns `403 Forbidden` before
+header is missing or wrong, `gramify` returns `403 Forbidden` before
 touching your handlers. This blocks fake webhook POSTs from attackers.
 
 For local testing, use `cloudflared` or `ngrok` to expose your laptop:
@@ -649,7 +649,7 @@ A Telegram bot is a **public endpoint**. Anyone can:
 - Press its buttons
 - Post to its webhook URL
 
-`zeed` ships with defenses for common attacks.
+`gramify` ships with defenses for common attacks.
 
 ### 12.1 Path traversal
 
@@ -663,7 +663,7 @@ open(msg.text)          # DANGEROUS — user sends "../../etc/passwd"
 `/etc`, `/proc`, `/sys`, `/root`, `/dev`, or outside `base_dir`:
 
 ```python
-from zeed import safe_path
+from gramify import safe_path
 
 path = safe_path(msg.text, base_dir="/sdcard/uploads")
 with open(path, "rb") as f:
@@ -728,8 +728,8 @@ Write a test:
 
 ```python
 def test_command_filter():
-    from zeed import Command
-    from zeed.types import Message
+    from gramify import Command
+    from gramify.types import Message
 
     msg = Message.from_dict({
         "message_id": 1, "date": 0,
@@ -754,7 +754,7 @@ Rules of thumb:
 - Use `tmp_path` fixture for file tests
 - Aim for 80%+ coverage of critical code
 
-`zeed` includes tests for filters, FSM, security, utilities, API compatibility,
+`gramify` includes tests for filters, FSM, security, utilities, API compatibility,
 and transport behavior.
 
 ---
@@ -818,7 +818,7 @@ GitHub Actions — only for scheduled tasks, not 24/7 polling.
 
 ## 15. Inline mode and extra methods
 
-Since version 1.1.0, `zeed` supports **inline mode** and additional
+Since version 1.1.0, `gramify` supports **inline mode** and additional
 Bot API methods.
 
 ### 15.1 Inline mode
@@ -827,7 +827,7 @@ An **inline query** happens when a user types `@yourbot query` in any
 chat. Your bot returns a list of results the user can send.
 
 ```python
-from zeed import Bot, InlineQueryResultArticle
+from gramify import Bot, InlineQueryResultArticle
 
 bot = Bot("YOUR_TOKEN")
 
@@ -883,7 +883,7 @@ Bot Settings -> Inline Mode -> Turn on.
 
 ## 16. Conversation handler
 
-`zeed` ships with a **conversation handler** — a way to write
+`gramify` ships with a **conversation handler** — a way to write
 multi-step dialogs as a single function, using Python generators.
 
 ### 16.1 Why not just FSM?
@@ -938,7 +938,7 @@ same for the user.
 
 ### 16.2 How it works
 
-1. The user sends `/register`. `zeed` runs your function until
+1. The user sends `/register`. `gramify` runs your function until
    the first `yield` and sends the yielded string.
 2. The user replies. The reply is sent **back into the generator**,
    becoming the value of the `yield` expression.
@@ -952,7 +952,7 @@ Python generator.
 
 Two ways:
 
-**1. The user sends `/cancel`** — `zeed` handles this automatically.
+**1. The user sends `/cancel`** — `gramify` handles this automatically.
 No code needed.
 
 **2. Your code raises the cancel**:
@@ -1065,7 +1065,7 @@ Both work. Pick the one that makes your code shorter.
 
 ## 17. Bot API 6.0-10.5 compatibility
 
-`zeed 1.5.3` supports the Bot API 6.0–10.5 method surface.
+`gramify 1.5.3` supports the Bot API 6.0–10.5 method surface.
 
 ### 17.1 Colored buttons and custom emoji (Bot API 9.4)
 
@@ -1073,7 +1073,7 @@ Both work. Pick the one that makes your code shorter.
 `icon_custom_emoji_id`:
 
 ```python
-from zeed import InlineKeyboardButton, InlineKeyboardMarkup
+from gramify import InlineKeyboardButton, InlineKeyboardMarkup
 
 kb = InlineKeyboardMarkup().row(
     InlineKeyboardButton("Confirm", callback_data="yes", style="success"),
@@ -1100,7 +1100,7 @@ before sending.
 Native checklists with tasks that users can tick off:
 
 ```python
-from zeed import Checklist, ChecklistTask
+from gramify import Checklist, ChecklistTask
 
 cl = Checklist("Shopping", [
     ChecklistTask("Bread", is_completed=True),
@@ -1158,14 +1158,14 @@ def on_secret(q):
 ```
 
 Exactly one of `receiver_user_id` or `callback_query_id` is required.
-Otherwise `ZeedError` is raised.
+Otherwise `GramifyError` is raised.
 
 ### 17.5 Rich Messages (Bot API 10.0)
 
 Block-based structured messages — headings, paragraphs, lists, tables:
 
 ```python
-from zeed import RichMessageBlock
+from gramify import RichMessageBlock
 
 blocks = [
     RichMessageBlock(type="heading", content={"text": "Report"}),
@@ -1220,7 +1220,7 @@ def on_guest(msg):
 
 ### 17.9 Dynamic access to the full Bot API
 
-Methods from Bot API 6.0 through 10.5 can be invoked even when Zeed does
+Methods from Bot API 6.0 through 10.5 can be invoked even when Gramify does
 not have a dedicated convenience wrapper:
 
 ```python
@@ -1247,7 +1247,7 @@ def on_reaction(update):
 The generic handler requests all update types documented in Bot API 10.5,
 including categories excluded from Telegram's default subscription. If
 Telegram adds another excluded category, pass it through `allowed_updates`
-until Zeed updates its current update-type list.
+until Gramify updates its current update-type list.
 
 ### 17.11 Bot API feature families
 
@@ -1263,7 +1263,7 @@ until Zeed updates its current update-type list.
 ### 17.12 Typed models and specialized Update handlers
 
 Known Bot API object names are exported as separate runtime model classes from
-`zeed.objects` and the top-level `zeed` package. The package ships `py.typed`
+`gramify.objects` and the top-level `gramify` package. The package ships `py.typed`
 and `bot.pyi`, which expose static signatures for the 194 Bot API endpoint
 methods available through Bot API 10.5, including their parameter names and
 optional arguments. For example,
@@ -1286,7 +1286,7 @@ Inline keyboard buttons accept exactly Telegram's documented color styles:
 ### 17.13 Limitations of streaming and ephemeral messages
 
 Both methods have **strict chat-type requirements** that Telegram enforces
-server-side. `zeed 1.5.3` validates them **before** sending the request,
+server-side. `gramify 1.5.3` validates them **before** sending the request,
 so you get a `ValidationError` instead of a cryptic HTTP 400.
 
 #### `send_message_draft` — private chats only
@@ -1358,24 +1358,24 @@ disappears and the final message appears as a new message in the chat.
 
 ## 18. Installation, transports, and releases
 
-Zeed **1.5.3** is distributed exclusively through GitHub Releases. Each
-release provides a versioned source archive and a stable `zeed.tar.gz` asset,
+Gramify **1.5.3** is distributed exclusively through GitHub Releases. Each
+release provides a versioned source archive and a stable `gramify.tar.gz` asset,
 with SHA-256 checksums and keyless Sigstore signature bundles.
 The PyPI project page is an outdated listing and will remain outdated because
-the maintainer no longer has access to the PyPI account. Do not install Zeed
+the maintainer no longer has access to the PyPI account. Do not install Gramify
 by package name from the default package index; install the archive from the
 GitHub release instead.
 
 Install the current release:
 
 ```bash
-python -m pip install --upgrade https://github.com/fakeskyline/zeed/releases/latest/download/zeed.tar.gz
+python -m pip install --upgrade https://github.com/fakeskyline/gramify/releases/latest/download/gramify.tar.gz
 ```
 
 To install the optional Requests transport too:
 
 ```bash
-python -m pip install --upgrade "zeed[requests] @ https://github.com/fakeskyline/zeed/releases/latest/download/zeed.tar.gz"
+python -m pip install --upgrade "gramify[requests] @ https://github.com/fakeskyline/gramify/releases/latest/download/gramify.tar.gz"
 ```
 
 ### HTTP transport selection
@@ -1390,7 +1390,7 @@ bot = Bot("TOKEN", http_backend="requests")
 bot = Bot("TOKEN", http_backend="auto")
 ```
 
-Requests itself uses urllib3 internally. The fallback can help with Zeed's
+Requests itself uses urllib3 internally. The fallback can help with Gramify's
 direct HTTP-client path or compatibility issues, but it cannot bypass a broken
 or unavailable urllib3 installation, network or proxy restrictions, or a
 Telegram outage. A transport error may occur after Telegram has already
@@ -1401,7 +1401,7 @@ processed a POST, so automatic fallback can rarely repeat a request. Force
 
 The optional C++ CPython extension accelerates snake_case-to-camelCase method
 name conversion. It is built when a suitable C++ compiler is available; if it
-is unavailable, Zeed transparently uses the Python implementation. It targets
+is unavailable, Gramify transparently uses the Python implementation. It targets
 a small CPU-bound operation and does not remove Telegram network latency.
 See [`native/README.md`](native/README.md).
 
@@ -1439,7 +1439,7 @@ See [`native/README.md`](native/README.md).
 
 ---
 
-## Appendix A — Why zeed exists
+## Appendix A — Why gramify exists
 
 Most Telegram Python libraries use `requests` or `aiohttp`:
 
@@ -1448,9 +1448,9 @@ Most Telegram Python libraries use `requests` or `aiohttp`:
 | `pyTelegramBotAPI` | `requests` | Simple, sync | Extra layers, larger deps |
 | `aiogram` | `aiohttp` | Fast, async | Steep curve, heavy |
 | `python-telegram-bot` | `httpx` | Feature-rich | Large, complex |
-| **`zeed`** | **`urllib3`** | **Lean, direct, secure** | **Young, fewer features** |
+| **`gramify`** | **`urllib3`** | **Lean, direct, secure** | **Young, fewer features** |
 
-`zeed` uses `urllib3.PoolManager` directly — the same layer `requests`
+`gramify` uses `urllib3.PoolManager` directly — the same layer `requests`
 wraps. Skipping `requests` cuts dependencies and per-call overhead.
 Sending JSON instead of form data is faster to serialize. Built-in
 security is a bonus nobody else ships.
@@ -1471,7 +1471,7 @@ security is a bonus nobody else ships.
 ## Appendix C — Cheat sheet
 
 ```python
-from zeed import Bot, Command, State, StatesGroup
+from gramify import Bot, Command, State, StatesGroup
 
 bot = Bot("TOKEN", parse_mode="HTML")
 
