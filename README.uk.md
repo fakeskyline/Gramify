@@ -1,0 +1,214 @@
+# zeed
+
+**Швидкий і легкий фреймворк для Telegram Bot API з необов’язковим резервним транспортом Requests.**
+Синхронний Python. Без aiohttp та httpx.
+
+[![CI](https://github.com/fakeskyline/zeed/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fakeskyline/zeed/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/fakeskyline/zeed?display_name=tag)](https://github.com/fakeskyline/zeed/releases/latest)
+![Python](https://img.shields.io/badge/CI_Python-3.10%20%7C%203.12%20%7C%203.13-blue)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+![PyPI](https://img.shields.io/badge/PyPI-Unavailable-red)
+[![Glory to Ukraine](https://img.shields.io/badge/Glory%20to%20Ukraine-%F0%9F%87%BA%F0%9F%87%A6-0057B7?style=flat)](https://en.wikipedia.org/wiki/Ukraine)
+
+[English](README.md) | [Русский](README.ru.md) | [Українська](README.uk.md)
+
+## Чому zeed?
+
+За замовчуванням Zeed використовує `urllib3` з пулом keep-alive з’єднань.
+Єдина обов’язкова runtime-залежність — urllib3; Requests є необов’язковим резервним варіантом.
+
+- **Компактний** — одна обов’язкова runtime-залежність
+- **Синхронний** — прості обробники та налагодження
+- **Гнучкий** — типізовані моделі й динамічний доступ до методів Telegram Bot API
+
+## Встановлення
+
+Установіть найновіший стабільний архів вихідного коду з GitHub Releases за постійним посиланням:
+
+```bash
+python -m pip install --upgrade https://github.com/fakeskyline/zeed/releases/latest/download/zeed.tar.gz
+```
+
+Для необов’язкового резервного транспорту Requests:
+
+```bash
+python -m pip install --upgrade "zeed[requests] @ https://github.com/fakeskyline/zeed/releases/latest/download/zeed.tar.gz"
+```
+
+Потрібен Python 3.9 або новіший.
+
+**Безпека релізів:** GitHub Releases надає архіви вихідного коду з контрольними сумами SHA-256 і наборами підписів Sigstore без ключів, підписаними релізним workflow GitHub Actions. Перед встановленням перевірте контрольну суму та підпис.
+
+**PyPI для цього проєкту недоступний.** Наявна сторінка застаріла, оскільки супроводжувач утратив доступ до облікового запису PyPI. Нові версії публікуються лише через [GitHub Releases](https://github.com/fakeskyline/zeed/releases); не встановлюйте застарілий пакет за назвою зі стандартного індексу пакетів.
+
+## Швидкий старт
+
+```python
+from zeed import Bot
+
+bot = Bot("YOUR_TOKEN", parse_mode="HTML")
+
+@bot.message_handler(commands=["start"])
+def start(msg):
+    bot.send_message(msg.chat.id, f"Hi, <b>{msg.from_user.first_name}</b>!")
+
+@bot.message_handler(content_types=["text"])
+def echo(msg):
+    bot.send_message(msg.chat.id, f"You said: <b>{msg.text}</b>")
+
+if __name__ == "__main__":
+    bot.run_polling()
+```
+
+Запустіть командою `python bot.py`. Ніколи не публікуйте токен бота на GitHub.
+
+<details>
+<summary>Інші приклади: FSM, inline-режим, middleware та webhook</summary>
+
+## Приклад FSM
+
+`Bot` автоматично створює `MemoryStorage`. Окремо ініціалізувати FSM не потрібно. Кожен обробник, який приймає другий аргумент `data`, отримує `FSMContext` у `data["state"]`, навіть якщо не має фільтра `state=`.
+
+```python
+from zeed import Bot, State, StatesGroup
+
+bot = Bot("YOUR_TOKEN")
+
+class Form(StatesGroup):
+    name = State()
+    age = State()
+
+@bot.message_handler(commands=["start"])
+def start(msg, data):
+    data["state"].set_state(Form.name)
+    bot.send_message(msg.chat.id, "What's your name?")
+
+@bot.message_handler(state=Form.name)
+def on_name(msg, data):
+    data["state"].update_data(name=msg.text)
+    data["state"].set_state(Form.age)
+    bot.send_message(msg.chat.id, "How old are you?")
+
+@bot.message_handler(state=Form.age)
+def on_age(msg, data):
+    ctx = data["state"]
+    ctx.update_data(age=msg.text)
+    info = ctx.get_data()
+    ctx.clear()
+    bot.send_message(msg.chat.id, f"Name: {info['name']}, age: {info['age']}")
+
+bot.run_polling()
+```
+
+## Inline-режим
+
+```python
+from zeed import Bot, InlineQueryResultArticle
+
+bot = Bot("YOUR_TOKEN")
+
+@bot.inline_query_handler()
+def on_inline(query):
+    result = InlineQueryResultArticle(
+        id="hello",
+        title="Send hello",
+        input_message_content={"message_text": "Hello!"},
+    )
+    bot.answer_inline_query(query.id, [result])
+
+bot.run_polling()
+```
+
+## Middleware
+
+```python
+from zeed import Bot, LoggingMiddleware, ThrottlingMiddleware
+
+bot = Bot("YOUR_TOKEN")
+bot.middleware(LoggingMiddleware())
+bot.middleware(ThrottlingMiddleware(rate=0.5))
+
+@bot.message_handler(content_types=["text"])
+def echo(msg):
+    bot.send_message(msg.chat.id, msg.text)
+
+bot.run_polling(workers=4)
+```
+
+## Webhook
+
+```python
+from zeed import Bot, WebhookServer
+
+bot = Bot("YOUR_TOKEN")
+
+@bot.message_handler(commands=["start"])
+def start(msg):
+    bot.send_message(msg.chat.id, "Hello via webhook!")
+
+server = WebhookServer(
+    bot, host="0.0.0.0", port=8080, path="/webhook",
+    secret_token="change-me-to-random-32-chars",
+)
+server.install("https://your-domain.com/webhook")
+server.start(blocking=True)
+```
+
+</details>
+
+## Модель конкурентності
+
+За замовчуванням `run_polling(workers=1)` обробляє оновлення синхронно в потоці polling. Якщо `workers` більше за 1, Zeed використовує `concurrent.futures.ThreadPoolExecutor` (**потоки, а не процеси**) і надсилає оновлення до пулу. Обробники можуть виконуватися одночасно й завершуватися не за порядком. Потоки корисні для задач із очікуванням вводу-виводу; GIL Python обмежує паралельне виконання CPU-bound коду.
+
+Вбудовані FSM-сховища роблять кожну операцію читання-зміни-запису `update_data()` атомарною (потокобезпечною; SQLite також використовує транзакцію бази даних). Послідовність окремих викликів, наприклад `set_state()`, а потім `update_data()`, або весь обробник не є однією транзакцією. За кількох workers обробники одного користувача можуть перетинатися; для впорядкованих переходів стану використовуйте синхронізацію на рівні користувача/чату.
+
+## Можливості
+
+- Long-polling і webhook (stdlib `http.server`)
+- Inline-режим і обробник діалогів
+- FSM: `MemoryStorage`, `FileStorage`, `SQLiteStorage`
+- Middleware: логування, обмеження частоти, вимірювання часу
+- Фільтри: `Command`, `Text`, `Regexp`, `ContentTypes`, `ChatType`, `ChatId`, `UserId`, `CallbackData`, `Func`
+- Оператори фільтрів: `&`, `|`, `~`
+- Надсилання файлів, опитування, геолокація, контакти, dice
+- Розбиття довгих повідомлень
+- Захист: обхід шляхів, обмеження розміру, захист від ReDoS, приховування токенів, дедуплікація, параметризовані SQLite-запити
+- Обов’язкова залежність: `urllib3`; необов’язковий fallback: `requests`
+
+## Сумісність із Bot API 6.0–10.5
+
+Zeed підтримує набір методів Telegram Bot API від **6.0 до 10.5**. Окрім готових обгорток, методи можна викликати динамічно:
+
+```python
+bot.set_my_settings(callback_query_mode="all")  # Bot API 10.5
+result = bot.call("someNewMethod", required_parameter="value")
+```
+
+Нові поля в `Update` зберігаються та доступні. Відомі об’єкти мають окремі runtime-класи моделей, а згенерований `bot.pyi` містить сигнатури методів. Telegram перевіряє параметри й доступність методів на своєму боці.
+
+## Документація
+
+- [Повний посібник для початківців (ABOUT.md)](ABOUT.md)
+- [Історія змін](CHANGELOG.md)
+- [Нативне розширення](native/README.md)
+- [Приклад echo-бота](examples/echo_bot.py)
+
+## Ліцензія
+
+Zeed поширюється за дозвільною ліцензією **MIT** і може використовуватися у відкритих та пропрієтарних проєктах, зокрема комерційних застосунках. Під час розповсюдження зберігайте повідомлення про авторські права та ліцензію. Див. [LICENSE](LICENSE).
+
+## Резервний HTTP-транспорт
+
+За замовчуванням використовується backend `auto`: спочатку Zeed застосовує urllib3, а після транспортної помилки перемикається на Requests, якщо його встановлено. Щоб примусово вибрати backend, задайте `http_backend="urllib3"` або `http_backend="requests"`.
+
+Сам Requests використовує urllib3, тому fallback може допомогти з проблемами прямого HTTP-клієнта Zeed або сумісності, але не обійде несправний пакет urllib3, обмеження мережі/проксі чи збій Telegram. Транспортна помилка може виникнути вже після обробки POST на стороні Telegram, тому fallback іноді повторює запит. Використовуйте `http_backend="urllib3"`, якщо повторні POST неприпустимі.
+
+## Нативне прискорення
+
+Необов’язкове розширення C++ CPython прискорює перетворення назв методів. Воно збирається за наявності C++ компілятора, інакше використовується реалізація Python. Це прискорює CPU-bound операції; основна затримка викликів Telegram API все одно пов’язана з мережею.
+
+## Релізи та джерело пакета
+
+GitHub Releases — єдиний офіційний канал поширення. Кожен реліз містить архів вихідного коду з номером версії та стабільний файл `zeed.tar.gz` за посиланням на останній реліз, а також контрольні суми SHA-256 і набори підписів Sigstore.
+
+Сторінка PyPI — стара закинута публікація, яка не оновлюватиметься, оскільки супроводжувач більше не має доступу до облікового запису.
