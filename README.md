@@ -1,10 +1,10 @@
-# zeed
+# gramify
 
 **Fast, dependency-light Telegram Bot API framework with an optional Requests fallback.**
 Synchronous Python. No aiohttp or httpx.
 
-[![CI](https://github.com/fakeskyline/zeed/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fakeskyline/zeed/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/fakeskyline/zeed?display_name=tag)](https://github.com/fakeskyline/zeed/releases/latest)
+[![CI](https://github.com/fakeskyline/gramify/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fakeskyline/gramify/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag)](https://github.com/fakeskyline/gramify/releases/latest)
 ![Python](https://img.shields.io/badge/CI_Python-3.10%20%7C%203.12%20%7C%203.13-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 ![PyPI](https://img.shields.io/badge/PyPI-Unavailable-red)
@@ -12,9 +12,9 @@ Synchronous Python. No aiohttp or httpx.
 
 [English](README.md) | [Русский](README.ru.md) | [Українська](README.uk.md)
 
-## Why zeed?
+## Why gramify?
 
-Zeed uses `urllib3` with a keep-alive connection pool by default. Its only
+Gramify uses `urllib3` with a keep-alive connection pool by default. Its only
 required runtime dependency is urllib3; Requests is an optional fallback.
 
 - **Small** — one required runtime dependency
@@ -27,13 +27,13 @@ Install the latest stable source archive from GitHub Releases using this
 version-independent URL:
 
 ```bash
-python -m pip install --upgrade https://github.com/fakeskyline/zeed/releases/latest/download/zeed.tar.gz
+python -m pip install --upgrade https://github.com/fakeskyline/gramify/releases/latest/download/gramify.tar.gz
 ```
 
 For the optional Requests fallback:
 
 ```bash
-python -m pip install --upgrade "zeed[requests] @ https://github.com/fakeskyline/zeed/releases/latest/download/zeed.tar.gz"
+python -m pip install --upgrade "gramify[requests] @ https://github.com/fakeskyline/gramify/releases/latest/download/gramify.tar.gz"
 ```
 
 Requires Python 3.9+.
@@ -45,13 +45,13 @@ installing.
 
 **PyPI is unavailable for this project.** The existing listing is outdated
 because the maintainer lost access to the PyPI account. New versions are
-published only through [GitHub Releases](https://github.com/fakeskyline/zeed/releases);
+published only through [GitHub Releases](https://github.com/fakeskyline/gramify/releases);
 do not install the obsolete package by name from the default package index.
 
 ## Quick start
 
 ```python
-from zeed import Bot
+from gramify import Bot
 
 bot = Bot("YOUR_TOKEN", parse_mode="HTML")
 
@@ -77,7 +77,7 @@ Run it with `python bot.py`. Never commit your bot token to GitHub.
 `Bot` creates a `MemoryStorage` automatically. You do not need to initialize FSM separately. Every handler that accepts the second `data` argument receives an `FSMContext` at `data["state"]`, even when the handler has no `state=` filter.
 
 ```python
-from zeed import Bot, State, StatesGroup
+from gramify import Bot, State, StatesGroup
 
 bot = Bot("YOUR_TOKEN")
 
@@ -110,7 +110,7 @@ bot.run_polling()
 ## Inline mode
 
 ```python
-from zeed import Bot, InlineQueryResultArticle
+from gramify import Bot, InlineQueryResultArticle
 
 bot = Bot("YOUR_TOKEN")
 
@@ -129,7 +129,7 @@ bot.run_polling()
 ## Middleware
 
 ```python
-from zeed import Bot, LoggingMiddleware, ThrottlingMiddleware
+from gramify import Bot, LoggingMiddleware, ThrottlingMiddleware
 
 bot = Bot("YOUR_TOKEN")
 bot.middleware(LoggingMiddleware())
@@ -145,7 +145,7 @@ bot.run_polling(workers=4)
 ## Webhook
 
 ```python
-from zeed import Bot, WebhookServer
+from gramify import Bot, WebhookServer
 
 bot = Bot("YOUR_TOKEN")
 
@@ -166,7 +166,7 @@ server.start(blocking=True)
 ## Concurrency model
 
 `run_polling(workers=1)` processes updates synchronously in the polling
-thread by default. When `workers` is greater than 1, Zeed uses
+thread by default. When `workers` is greater than 1, Gramify uses
 `concurrent.futures.ThreadPoolExecutor` (**threads, not processes**) and
 submits updates to the pool. Handlers may overlap and finish out of order.
 Threads can help with I/O-bound handlers; the Python GIL limits parallel
@@ -191,7 +191,7 @@ Built-in FSM storages make each `update_data()` read-modify-write operation atom
 
 ## Bot API 6.0–10.5 compatibility
 
-Zeed covers the Telegram Bot API method surface from **6.0 through 10.5**.
+Gramify covers the Telegram Bot API method surface from **6.0 through 10.5**.
 Convenience wrappers remain available; methods can also be called dynamically:
 
 ```python
@@ -213,17 +213,17 @@ server-side.
 
 ## License
 
-Zeed uses the permissive **MIT License** so it can be used in open-source
+Gramify uses the permissive **MIT License** so it can be used in open-source
 and proprietary projects, including commercial applications. Keep the
 copyright and license notice with redistributed copies. See [LICENSE](LICENSE).
 
 ## HTTP transport fallback
 
-The default backend is `auto`: Zeed uses urllib3 first and switches to
+The default backend is `auto`: Gramify uses urllib3 first and switches to
 Requests after a transport-level failure if Requests is installed. Select
 `http_backend="urllib3"` or `http_backend="requests"` to force a backend.
 
-Requests itself uses urllib3 internally, so this can help with Zeed's direct
+Requests itself uses urllib3 internally, so this can help with Gramify's direct
 client path or compatibility problems; it cannot bypass a broken urllib3
 package, network/proxy restriction, or Telegram outage. Since a transport
 error can happen after a POST reached Telegram, automatic fallback can rarely
@@ -240,7 +240,7 @@ API calls.
 ## Releases and package source
 
 GitHub Releases are the only official distribution channel. Each release
-includes a versioned source archive and the stable `zeed.tar.gz` asset
+includes a versioned source archive and the stable `gramify.tar.gz` asset
 served from the latest-release URL, along with SHA-256 checksums and Sigstore
 signature bundles.
 
