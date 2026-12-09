@@ -1,4 +1,4 @@
-from zeed import FSMContext, MemoryStorage, State, StatesGroup
+from gramify import FSMContext, MemoryStorage, State, StatesGroup
 
 
 class Form(StatesGroup):
