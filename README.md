@@ -8,6 +8,9 @@ Synchronous Python. No aiohttp or httpx.
 ![Python](https://img.shields.io/badge/CI_Python-3.10%20%7C%203.12%20%7C%203.13-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 ![PyPI](https://img.shields.io/badge/PyPI-Unavailable-red)
+[![Glory to Ukraine](https://img.shields.io/badge/Glory%20to%20Ukraine-%F0%9F%87%BA%F0%9F%87%A6-0057B7?style=flat)](https://en.wikipedia.org/wiki/Ukraine)
+
+[English](README.md) | [Русский](README.ru.md) | [Українська](README.uk.md)
 
 ## Why zeed?
 
