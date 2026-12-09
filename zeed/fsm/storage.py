@@ -59,6 +59,14 @@ class MemoryStorage(BaseStorage):
         with self._lock:
             self._data[_k(key)] = dict(data)
 
+    def update_data(self, key, **kwargs):
+        with self._lock:
+            k = _k(key)
+            data = dict(self._data.get(k, {}))
+            data.update(kwargs)
+            self._data[k] = data
+            return dict(data)
+
     def clear(self, key):
         k = _k(key)
         with self._lock:
@@ -102,6 +110,15 @@ class FileStorage(BaseStorage):
         with self._lock:
             self._data[_k(key)] = dict(data)
             self._save()
+
+    def update_data(self, key, **kwargs):
+        with self._lock:
+            k = _k(key)
+            data = dict(self._data.get(k, {}))
+            data.update(kwargs)
+            self._data[k] = data
+            self._save()
+            return dict(data)
 
 
 class SQLiteStorage(BaseStorage):
@@ -149,6 +166,26 @@ class SQLiteStorage(BaseStorage):
                 (_k(key), None, json.dumps(data, ensure_ascii=False)),
             )
             self._conn.commit()
+
+    def update_data(self, key, **kwargs):
+        k = _k(key)
+        with self._lock:
+            self._conn.execute("BEGIN IMMEDIATE")
+            try:
+                row = self._row(k)
+                data = json.loads(row[1]) if row and row[1] else {}
+                data.update(kwargs)
+                self._conn.execute(
+                    "INSERT INTO fsm(key, state, data) VALUES(?,?,?) "
+                    "ON CONFLICT(key) DO UPDATE SET data=excluded.data",
+                    (k, row[0] if row else None,
+                     json.dumps(data, ensure_ascii=False)),
+                )
+                self._conn.commit()
+            except Exception:
+                self._conn.rollback()
+                raise
+            return dict(data)
 
     def clear(self, key):
         with self._lock:
