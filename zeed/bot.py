@@ -105,7 +105,7 @@ class Bot:
             retries=retries,
             http_backend=http_backend,
         )
-        self.fsm_storage = storage or MemoryStorage()
+        self.fsm_storage = storage if storage is not None else MemoryStorage()
         self.file_base_dir = file_base_dir
         self._handlers = []
         self._middlewares = []
@@ -626,11 +626,11 @@ class Bot:
                     continue
                 if h.filter is not None and not h.filter(obj):
                     continue
-                ctx = None
-                if h.state is not None:
-                    ctx = FSMContext(self.fsm_storage, self._fsm_key(obj))
-                    if ctx.get_state() != h.state:
-                        continue
+                # Every handler receives an FSM context when it asks for
+                # the data dict, even when it has no state= filter.
+                ctx = FSMContext(self.fsm_storage, self._fsm_key(obj))
+                if h.state is not None and ctx.get_state() != h.state:
+                    continue
                 self._invoke(h, obj, ctx)
 
         for h in self._handlers:
@@ -638,14 +638,48 @@ class Bot:
                 continue
             if h.filter is not None and not h.filter(update):
                 continue
-            self._invoke(h, update, None)
+            ctx = FSMContext(self.fsm_storage, self._fsm_key(update))
+            self._invoke(h, update, ctx)
 
     @staticmethod
     def _fsm_key(obj):
-        chat = getattr(obj, "chat", None)
-        user = getattr(obj, "from_user", None)
-        cid = chat.id if chat else 0
-        uid = user.id if user else 0
+        """Return a stable chat:user key for messages and other update events.
+
+        CallbackQuery stores its chat inside callback.message. Generic Update
+        objects store event payloads under their event type, so unwrap one
+        payload before deriving the key.
+        """
+        event_types = getattr(obj, "event_types", ())
+        if event_types:
+            for kind in event_types:
+                payload = getattr(obj, kind, None)
+                if payload is not None:
+                    obj = payload
+                    break
+
+        if isinstance(obj, dict):
+            message = obj.get("message")
+            chat = obj.get("chat") or (
+                message.get("chat") if isinstance(message, dict) else None
+            )
+            user = obj.get("from") or obj.get("from_user") or obj.get("user")
+            if user is None and isinstance(message, dict):
+                user = message.get("from")
+        else:
+            message = getattr(obj, "message", None)
+            chat = getattr(obj, "chat", None)
+            if chat is None and message is not None:
+                chat = getattr(message, "chat", None)
+            user = getattr(obj, "from_user", None)
+            if user is None:
+                user = getattr(obj, "user", None)
+            if user is None and message is not None:
+                user = getattr(message, "from_user", None)
+
+        cid = (chat.get("id", 0) if isinstance(chat, dict)
+               else getattr(chat, "id", 0)) if chat is not None else 0
+        uid = (user.get("id", 0) if isinstance(user, dict)
+               else getattr(user, "id", 0)) if user is not None else 0
         return f"{cid}:{uid}"
 
     def _invoke(self, handler, event, ctx):
