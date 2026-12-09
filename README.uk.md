@@ -1,10 +1,10 @@
-# zeed
+# gramify
 
 **Швидкий і легкий фреймворк для Telegram Bot API з необов’язковим резервним транспортом Requests.**
 Синхронний Python. Без aiohttp та httpx.
 
-[![CI](https://github.com/fakeskyline/zeed/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fakeskyline/zeed/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/fakeskyline/zeed?display_name=tag)](https://github.com/fakeskyline/zeed/releases/latest)
+[![CI](https://github.com/fakeskyline/gramify/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fakeskyline/gramify/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag)](https://github.com/fakeskyline/gramify/releases/latest)
 ![Python](https://img.shields.io/badge/CI_Python-3.10%20%7C%203.12%20%7C%203.13-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 ![PyPI](https://img.shields.io/badge/PyPI-Unavailable-red)
@@ -12,9 +12,9 @@
 
 [English](README.md) | [Русский](README.ru.md) | [Українська](README.uk.md)
 
-## Чому zeed?
+## Чому gramify?
 
-За замовчуванням Zeed використовує `urllib3` з пулом keep-alive з’єднань.
+За замовчуванням Gramify використовує `urllib3` з пулом keep-alive з’єднань.
 Єдина обов’язкова runtime-залежність — urllib3; Requests є необов’язковим резервним варіантом.
 
 - **Компактний** — одна обов’язкова runtime-залежність
@@ -26,25 +26,25 @@
 Установіть найновіший стабільний архів вихідного коду з GitHub Releases за постійним посиланням:
 
 ```bash
-python -m pip install --upgrade https://github.com/fakeskyline/zeed/releases/latest/download/zeed.tar.gz
+python -m pip install --upgrade https://github.com/fakeskyline/gramify/releases/latest/download/gramify.tar.gz
 ```
 
 Для необов’язкового резервного транспорту Requests:
 
 ```bash
-python -m pip install --upgrade "zeed[requests] @ https://github.com/fakeskyline/zeed/releases/latest/download/zeed.tar.gz"
+python -m pip install --upgrade "gramify[requests] @ https://github.com/fakeskyline/gramify/releases/latest/download/gramify.tar.gz"
 ```
 
 Потрібен Python 3.9 або новіший.
 
 **Безпека релізів:** GitHub Releases надає архіви вихідного коду з контрольними сумами SHA-256 і наборами підписів Sigstore без ключів, підписаними релізним workflow GitHub Actions. Перед встановленням перевірте контрольну суму та підпис.
 
-**PyPI для цього проєкту недоступний.** Наявна сторінка застаріла, оскільки супроводжувач утратив доступ до облікового запису PyPI. Нові версії публікуються лише через [GitHub Releases](https://github.com/fakeskyline/zeed/releases); не встановлюйте застарілий пакет за назвою зі стандартного індексу пакетів.
+**PyPI для цього проєкту недоступний.** Наявна сторінка застаріла, оскільки супроводжувач утратив доступ до облікового запису PyPI. Нові версії публікуються лише через [GitHub Releases](https://github.com/fakeskyline/gramify/releases); не встановлюйте застарілий пакет за назвою зі стандартного індексу пакетів.
 
 ## Швидкий старт
 
 ```python
-from zeed import Bot
+from gramify import Bot
 
 bot = Bot("YOUR_TOKEN", parse_mode="HTML")
 
@@ -70,7 +70,7 @@ if __name__ == "__main__":
 `Bot` автоматично створює `MemoryStorage`. Окремо ініціалізувати FSM не потрібно. Кожен обробник, який приймає другий аргумент `data`, отримує `FSMContext` у `data["state"]`, навіть якщо не має фільтра `state=`.
 
 ```python
-from zeed import Bot, State, StatesGroup
+from gramify import Bot, State, StatesGroup
 
 bot = Bot("YOUR_TOKEN")
 
@@ -103,7 +103,7 @@ bot.run_polling()
 ## Inline-режим
 
 ```python
-from zeed import Bot, InlineQueryResultArticle
+from gramify import Bot, InlineQueryResultArticle
 
 bot = Bot("YOUR_TOKEN")
 
@@ -122,7 +122,7 @@ bot.run_polling()
 ## Middleware
 
 ```python
-from zeed import Bot, LoggingMiddleware, ThrottlingMiddleware
+from gramify import Bot, LoggingMiddleware, ThrottlingMiddleware
 
 bot = Bot("YOUR_TOKEN")
 bot.middleware(LoggingMiddleware())
@@ -138,7 +138,7 @@ bot.run_polling(workers=4)
 ## Webhook
 
 ```python
-from zeed import Bot, WebhookServer
+from gramify import Bot, WebhookServer
 
 bot = Bot("YOUR_TOKEN")
 
@@ -158,7 +158,7 @@ server.start(blocking=True)
 
 ## Модель конкурентності
 
-За замовчуванням `run_polling(workers=1)` обробляє оновлення синхронно в потоці polling. Якщо `workers` більше за 1, Zeed використовує `concurrent.futures.ThreadPoolExecutor` (**потоки, а не процеси**) і надсилає оновлення до пулу. Обробники можуть виконуватися одночасно й завершуватися не за порядком. Потоки корисні для задач із очікуванням вводу-виводу; GIL Python обмежує паралельне виконання CPU-bound коду.
+За замовчуванням `run_polling(workers=1)` обробляє оновлення синхронно в потоці polling. Якщо `workers` більше за 1, Gramify використовує `concurrent.futures.ThreadPoolExecutor` (**потоки, а не процеси**) і надсилає оновлення до пулу. Обробники можуть виконуватися одночасно й завершуватися не за порядком. Потоки корисні для задач із очікуванням вводу-виводу; GIL Python обмежує паралельне виконання CPU-bound коду.
 
 Вбудовані FSM-сховища роблять кожну операцію читання-зміни-запису `update_data()` атомарною (потокобезпечною; SQLite також використовує транзакцію бази даних). Послідовність окремих викликів, наприклад `set_state()`, а потім `update_data()`, або весь обробник не є однією транзакцією. За кількох workers обробники одного користувача можуть перетинатися; для впорядкованих переходів стану використовуйте синхронізацію на рівні користувача/чату.
 
@@ -177,7 +177,7 @@ server.start(blocking=True)
 
 ## Сумісність із Bot API 6.0–10.5
 
-Zeed підтримує набір методів Telegram Bot API від **6.0 до 10.5**. Окрім готових обгорток, методи можна викликати динамічно:
+Gramify підтримує набір методів Telegram Bot API від **6.0 до 10.5**. Окрім готових обгорток, методи можна викликати динамічно:
 
 ```python
 bot.set_my_settings(callback_query_mode="all")  # Bot API 10.5
@@ -195,13 +195,13 @@ result = bot.call("someNewMethod", required_parameter="value")
 
 ## Ліцензія
 
-Zeed поширюється за дозвільною ліцензією **MIT** і може використовуватися у відкритих та пропрієтарних проєктах, зокрема комерційних застосунках. Під час розповсюдження зберігайте повідомлення про авторські права та ліцензію. Див. [LICENSE](LICENSE).
+Gramify поширюється за дозвільною ліцензією **MIT** і може використовуватися у відкритих та пропрієтарних проєктах, зокрема комерційних застосунках. Під час розповсюдження зберігайте повідомлення про авторські права та ліцензію. Див. [LICENSE](LICENSE).
 
 ## Резервний HTTP-транспорт
 
-За замовчуванням використовується backend `auto`: спочатку Zeed застосовує urllib3, а після транспортної помилки перемикається на Requests, якщо його встановлено. Щоб примусово вибрати backend, задайте `http_backend="urllib3"` або `http_backend="requests"`.
+За замовчуванням використовується backend `auto`: спочатку Gramify застосовує urllib3, а після транспортної помилки перемикається на Requests, якщо його встановлено. Щоб примусово вибрати backend, задайте `http_backend="urllib3"` або `http_backend="requests"`.
 
-Сам Requests використовує urllib3, тому fallback може допомогти з проблемами прямого HTTP-клієнта Zeed або сумісності, але не обійде несправний пакет urllib3, обмеження мережі/проксі чи збій Telegram. Транспортна помилка може виникнути вже після обробки POST на стороні Telegram, тому fallback іноді повторює запит. Використовуйте `http_backend="urllib3"`, якщо повторні POST неприпустимі.
+Сам Requests використовує urllib3, тому fallback може допомогти з проблемами прямого HTTP-клієнта Gramify або сумісності, але не обійде несправний пакет urllib3, обмеження мережі/проксі чи збій Telegram. Транспортна помилка може виникнути вже після обробки POST на стороні Telegram, тому fallback іноді повторює запит. Використовуйте `http_backend="urllib3"`, якщо повторні POST неприпустимі.
 
 ## Нативне прискорення
 
@@ -209,6 +209,6 @@ Zeed поширюється за дозвільною ліцензією **MIT**
 
 ## Релізи та джерело пакета
 
-GitHub Releases — єдиний офіційний канал поширення. Кожен реліз містить архів вихідного коду з номером версії та стабільний файл `zeed.tar.gz` за посиланням на останній реліз, а також контрольні суми SHA-256 і набори підписів Sigstore.
+GitHub Releases — єдиний офіційний канал поширення. Кожен реліз містить архів вихідного коду з номером версії та стабільний файл `gramify.tar.gz` за посиланням на останній реліз, а також контрольні суми SHA-256 і набори підписів Sigstore.
 
 Сторінка PyPI — стара закинута публікація, яка не оновлюватиметься, оскільки супроводжувач більше не має доступу до облікового запису.
