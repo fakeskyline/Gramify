@@ -1,8 +1,8 @@
 # Optional native code
 
-Zeed remains pure Python and works without a native compiler. The optional C++
+Gramify remains pure Python and works without a native compiler. The optional C++
 CPython extension speeds up snake_case-to-camelCase method conversion; if it
-cannot be built, zeed uses its Python implementation.
+cannot be built, gramify uses its Python implementation.
 
 Add native code only for measured CPU-bound hot paths. Telegram network
 latency dominates request time, so rewriting I/O wrappers in C, C++, or Rust
