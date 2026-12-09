@@ -2,8 +2,8 @@ import os
 
 import pytest
 
-import zeed.security as sec
-from zeed import (
+import gramify.security as sec
+from gramify import (
     MAX_CALLBACK_DATA,
     MAX_CAPTION_LEN,
     MAX_MESSAGE_LEN,
