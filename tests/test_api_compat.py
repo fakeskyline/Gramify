@@ -1,6 +1,6 @@
-from zeed import Bot, ChecklistTask, MIN_SUPPORTED_BOT_API_VERSION, SUPPORTED_BOT_API_VERSION
-from zeed.api import _serialize
-from zeed.types import Update
+from gramify import Bot, ChecklistTask, MIN_SUPPORTED_BOT_API_VERSION, SUPPORTED_BOT_API_VERSION
+from gramify.api import _serialize
+from gramify.types import Update
 
 
 class FakeAPI:
@@ -54,7 +54,7 @@ def test_api_version_range():
 def test_static_bot_api_stub_is_packaged():
     from pathlib import Path
 
-    package = Path(__file__).resolve().parents[1] / "zeed"
+    package = Path(__file__).resolve().parents[1] / "gramify"
     stub = package / "bot.pyi"
     assert stub.is_file()
     assert (package / "py.typed").is_file()
@@ -66,8 +66,8 @@ def test_static_bot_api_stub_is_packaged():
 
 
 def test_large_typed_object_registry():
-    from zeed import BusinessConnection, WidgetQuery
-    from zeed.objects import MODEL_REGISTRY
+    from gramify import BusinessConnection, WidgetQuery
+    from gramify.objects import MODEL_REGISTRY
 
     assert len(MODEL_REGISTRY) >= 400
     assert BusinessConnection.from_dict({"id": "x"}).id == "x"
