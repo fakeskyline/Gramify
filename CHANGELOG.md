@@ -1,6 +1,13 @@
 # Changelog
 
-## [1.5.4] — 2026-12-09
+## 1.5.5
+
+- Renamed the Zeed library and Python package to Gramify.
+- Renamed the import package from `zeed` to `gramify`.
+- Updated package metadata, handlers, examples, tests, and documentation.
+
+
+## [1.5.5] — 2026-12-09
 
 ### Fixed
 
@@ -63,7 +70,7 @@
 
 - Dynamic Bot API method access for API 6.0–10.5 using snake_case or camelCase.
 - Generic update handlers and access to newly introduced Update fields.
-- Recursive serialization for Zeed objects exposing `to_dict()`.
+- Recursive serialization for Gramify objects exposing `to_dict()`.
 
 ### Changed
 
@@ -147,10 +154,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Renamed from `puragram` to `zeed` to avoid confusion with the unrelated
+- Renamed from `puragram` to `gramify` to avoid confusion with the unrelated
   `puregram` package. The API is unchanged.
-- New PyPI: https://pypi.org/project/zeed/
-- New GitHub: https://github.com/fakeskyline/zeed
+- New PyPI: https://pypi.org/project/gramify/
+- New GitHub: https://github.com/fakeskyline/gramify
 
 ## [1.2.1] — 2026-09-27
 
@@ -234,7 +241,7 @@ Notes
 
 ### Notes
 
-- Benchmarking shows zeed is now more predictable on flaky networks.
+- Benchmarking shows gramify is now more predictable on flaky networks.
   For applications that need retry on connection failures, pass
   `Bot(..., retries=2)` explicitly.
 
@@ -259,7 +266,7 @@ Notes
 
 ### Added
 
-- Initial public release as `zeed`
+- Initial public release as `gramify`
 - `Bot` with polling and dispatch
 - Handlers: message, edited_message, channel_post, edited_channel_post, callback_query
 - Filters: Command, Text, Regexp, ContentTypes, ChatType, ChatId, UserId, CallbackData, Func
