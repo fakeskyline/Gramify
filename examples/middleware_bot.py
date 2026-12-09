@@ -1,6 +1,6 @@
 import logging
 
-from zeed import (
+from gramify import (
     Bot, LoggingMiddleware, ThrottlingMiddleware, TimingMiddleware,
     setup_logging,
 )
