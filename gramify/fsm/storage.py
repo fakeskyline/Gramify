@@ -11,6 +11,13 @@ def _k(key):
 
 
 class BaseStorage:
+    """Storage interface for FSM state and data.
+
+    Subclass this class to integrate a custom backend. BaseStorage itself
+    does not persist anything; use SQLiteStorage or FileStorage when data
+    must survive process restarts.
+    """
+
     def get_state(self, key):
         raise NotImplementedError
 
@@ -38,6 +45,8 @@ class BaseStorage:
 
 
 class MemoryStorage(BaseStorage):
+    """Thread-safe FSM storage kept only in process memory."""
+
     def __init__(self):
         self._states = {}
         self._data = {}
@@ -75,6 +84,8 @@ class MemoryStorage(BaseStorage):
 
 
 class FileStorage(BaseStorage):
+    """JSON-file FSM storage that survives process restarts."""
+
     def __init__(self, path="fsm.json"):
         self.path = path
         self._lock = threading.RLock()
@@ -122,6 +133,8 @@ class FileStorage(BaseStorage):
 
 
 class SQLiteStorage(BaseStorage):
+    """SQLite-backed FSM storage that survives process restarts."""
+
     def __init__(self, path="fsm.db"):
         self.path = path
         self._lock = threading.RLock()
