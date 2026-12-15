@@ -4,7 +4,7 @@
 Синхронний Python. Без aiohttp та httpx.
 
 [![CI](https://github.com/fakeskyline/gramify/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fakeskyline/gramify/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag)](https://github.com/fakeskyline/gramify/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag&cacheSeconds=300)](https://github.com/fakeskyline/gramify/releases/latest)
 ![Python](https://img.shields.io/badge/CI_Python-3.10%20%7C%203.12%20%7C%203.13-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 ![PyPI](https://img.shields.io/badge/PyPI-Unavailable-red)
