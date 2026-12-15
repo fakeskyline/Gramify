@@ -72,3 +72,40 @@ def test_large_typed_object_registry():
     assert len(MODEL_REGISTRY) >= 400
     assert BusinessConnection.from_dict({"id": "x"}).id == "x"
     assert WidgetQuery.from_dict({"id": "w"}).id == "w"
+
+
+
+def test_edit_message_text_uses_chat_first_positional_arguments():
+    bot = Bot.__new__(Bot)
+    bot.api = FakeAPI()
+    bot.parse_mode = None
+    bot.disable_web_page_preview = None
+
+    bot.edit_message_text(-100123, 456, "Gramify edit")
+
+    assert bot.api.calls == [(
+        "edit_message_text",
+        {"chat_id": -100123, "message_id": 456, "text": "Gramify edit"},
+    )]
+
+
+def test_edit_message_text_supports_named_arguments():
+    bot = Bot.__new__(Bot)
+    bot.api = FakeAPI()
+    bot.parse_mode = None
+    bot.disable_web_page_preview = None
+
+    bot.edit_message_text(
+        chat_id="@example_channel",
+        message_id=789,
+        text="Updated text",
+    )
+
+    assert bot.api.calls == [(
+        "edit_message_text",
+        {
+            "chat_id": "@example_channel",
+            "message_id": 789,
+            "text": "Updated text",
+        },
+    )]
