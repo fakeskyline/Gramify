@@ -13,6 +13,12 @@
 - Added storage class documentation and synchronized SQLite connection closing with storage operations.
 
 
+- Hardened `FileStorage` writes with unique same-directory temporary files, flush/fsync, atomic replacement, thread synchronization, and in-memory rollback on write errors.
+- Made `FileStorage.clear()` a single atomic save and preserved its previous in-memory values if saving fails.
+- Enabled SQLite WAL journaling and a 5-second busy timeout; all connection operations and closing are serialized by the storage lock.
+- Storage and decoding errors are propagated instead of being silently converted to empty state or data.
+- Added tests for concurrent updates, WAL configuration, atomic-write failure handling, and clearing both persistent backends.
+
 ## [1.5.61] — 2026-12-15
 
 ### Added

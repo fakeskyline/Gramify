@@ -188,10 +188,10 @@ class FileStorage(BaseStorage):
     def clear(self, key):
         k = _k(key)
         with self._lock:
-            old_state = self._states.pop(k, None)
             had_state = k in self._states
-            old_data = self._data.pop(k, None)
+            old_state = self._states.pop(k, None)
             had_data = k in self._data
+            old_data = self._data.pop(k, None)
             try:
                 self._save()
             except Exception:

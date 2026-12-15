@@ -126,3 +126,31 @@ def test_storage_errors_are_not_silently_swallowed(tmp_path):
     path.write_text("{broken", encoding="utf-8")
     with pytest.raises(json.JSONDecodeError):
         FileStorage(str(path))
+
+
+def test_file_storage_clear_rolls_back_if_write_fails(tmp_path, monkeypatch):
+    storage = FileStorage(str(tmp_path / "fsm.json"))
+    storage.set_state("key", "Form:age")
+    storage.set_data("key", {"step": 2})
+
+    def fail_replace(source, destination):
+        raise OSError("simulated disk error")
+
+    monkeypatch.setattr("gramify.fsm.storage.os.replace", fail_replace)
+    with pytest.raises(OSError, match="simulated disk error"):
+        storage.clear("key")
+
+    assert storage.get_state("key") == "Form:age"
+    assert storage.get_data("key") == {"step": 2}
+
+
+def test_sqlite_clear_removes_state_and_data(tmp_path):
+    storage = SQLiteStorage(str(tmp_path / "fsm.db"))
+    try:
+        storage.set_state("key", "Form:age")
+        storage.set_data("key", {"step": 2})
+        storage.clear("key")
+        assert storage.get_state("key") is None
+        assert storage.get_data("key") == {}
+    finally:
+        storage.close()

@@ -122,13 +122,17 @@ from gramify import Bot, SQLiteStorage
 bot = Bot("YOUR_TOKEN", storage=SQLiteStorage("bot_state.db"))
 ```
 
-`SQLiteStorage` uses Python's standard-library `sqlite3` module and adds no
+`SQLiteStorage` uses Python's standard-library `sqlite3` module, enables WAL
+journaling, and serializes access to its connection across threads. It adds no
 runtime dependency. `FileStorage("fsm.json")` is a lightweight JSON-file
-alternative. Keep the database or JSON file on persistent storage and back it
-up. `SQLiteStorage` is intended for processes sharing a local database file;
-for multiple machines, implement `BaseStorage` with a shared backend such as
-Redis. Call `bot.fsm_storage.close()` when shutting down a bot that uses
-`SQLiteStorage`.
+alternative: writes use a unique temporary file and atomic replacement, and
+threads sharing one instance are synchronized. Use one `FileStorage` instance
+per file; separate processes or separate instances do not share its lock.
+Both persistent backends propagate file, JSON, and database errors rather than
+silently discarding progress. Keep storage files on persistent storage and
+back them up. For multiple machines, implement `BaseStorage` with a shared
+backend such as Redis. Call `bot.fsm_storage.close()` when shutting down a bot
+that uses `SQLiteStorage`.
 
 ## Inline mode
 
