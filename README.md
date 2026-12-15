@@ -107,6 +107,29 @@ def on_age(msg, data):
 bot.run_polling()
 ```
 
+## FSM storage and persistence
+
+`Bot` uses `MemoryStorage` by default. It is suitable for development and short,
+single-process conversations, but its state and data are lost when the process
+stops. `BaseStorage` is the interface for implementing a custom backend; it does
+not store data by itself.
+
+For conversations that must survive restarts, choose a persistent backend:
+
+```python
+from gramify import Bot, SQLiteStorage
+
+bot = Bot("YOUR_TOKEN", storage=SQLiteStorage("bot_state.db"))
+```
+
+`SQLiteStorage` uses Python's standard-library `sqlite3` module and adds no
+runtime dependency. `FileStorage("fsm.json")` is a lightweight JSON-file
+alternative. Keep the database or JSON file on persistent storage and back it
+up. `SQLiteStorage` is intended for processes sharing a local database file;
+for multiple machines, implement `BaseStorage` with a shared backend such as
+Redis. Call `bot.fsm_storage.close()` when shutting down a bot that uses
+`SQLiteStorage`.
+
 ## Inline mode
 
 ```python
