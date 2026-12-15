@@ -394,10 +394,18 @@ class Bot:
                                 if hasattr(button, "to_dict") else button)
         return self.api.call("answer_inline_query", **params)
 
-    def get_me(self):
-        if self._me is None:
+    def get_me(self, force=False):
+        """Return the bot's identity, caching it after the first API request.
+
+        Pass force=True to bypass the cache and fetch fresh bot information.
+        """
+        if force or self._me is None:
             self._me = User.from_dict(self.api.call("get_me"))
         return self._me
+
+    def refresh_me(self):
+        """Fetch fresh bot information and replace the cached identity."""
+        return self.get_me(force=True)
 
     def get_updates(self, timeout=0, allowed_updates=None):
         return self.api.call(
