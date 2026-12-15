@@ -115,3 +115,64 @@ def test_edit_message_text_supports_named_arguments():
             "text": "Updated text",
         },
     )]
+
+
+
+def test_get_me_caches_first_result():
+    from gramify.types import User
+
+    bot = Bot.__new__(Bot)
+    bot.api = FakeAPI()
+    bot._me = None
+    bot.api.call = lambda method, **params: (
+        bot.api.calls.append((method, params))
+        or {"id": 123, "is_bot": True, "first_name": "Gramify"}
+    )
+
+    first = bot.get_me()
+    second = bot.get_me()
+
+    assert first is second
+    assert first.id == 123
+    assert bot.api.calls == [("get_me", {})]
+
+
+def test_get_me_force_refreshes_cache():
+    bot = Bot.__new__(Bot)
+    bot.api = FakeAPI()
+    bot._me = None
+    responses = iter([
+        {"id": 123, "is_bot": True, "first_name": "Old"},
+        {"id": 123, "is_bot": True, "first_name": "New"},
+    ])
+    bot.api.call = lambda method, **params: (
+        bot.api.calls.append((method, params)) or next(responses)
+    )
+
+    original = bot.get_me()
+    refreshed = bot.get_me(force=True)
+
+    assert original.first_name == "Old"
+    assert refreshed.first_name == "New"
+    assert bot._me is refreshed
+    assert bot.api.calls == [("get_me", {}), ("get_me", {})]
+
+
+def test_refresh_me_updates_cached_identity():
+    bot = Bot.__new__(Bot)
+    bot.api = FakeAPI()
+    bot._me = None
+    responses = iter([
+        {"id": 123, "is_bot": True, "first_name": "Before"},
+        {"id": 123, "is_bot": True, "first_name": "After"},
+    ])
+    bot.api.call = lambda method, **params: (
+        bot.api.calls.append((method, params)) or next(responses)
+    )
+
+    bot.get_me()
+    refreshed = bot.refresh_me()
+
+    assert refreshed.first_name == "After"
+    assert bot._me is refreshed
+    assert len(bot.api.calls) == 2
