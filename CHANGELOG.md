@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.6] — 2026-12-15
+
+### Fixed
+
+- Corrected the positional argument order of `Bot.edit_message_text()` to `(chat_id, message_id, text)`, matching the chat-first convention used by `send_message()`.
+- Kept API parameters explicitly named when forwarding the edit request, preventing positional values from being assigned to the wrong Telegram fields.
+- Added regression tests for positional and keyword-based message edits.
+
 ## 1.5.5
 
 - Renamed the Zeed library and Python package to Gramify.
