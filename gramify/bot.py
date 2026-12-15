@@ -316,10 +316,19 @@ class Bot:
             "replace_managed_bot_token", bot_id=bot_id, token=token
         )
 
-    def edit_message_text(self, text, chat_id=None, message_id=None,
+    def edit_message_text(self, chat_id=None, message_id=None, text=None,
                           inline_message_id=None, **kwargs):
+        """Edit a text message.
+
+        Positional arguments follow the same chat-first convention as
+        send_message(): (chat_id, message_id, text). For inline messages,
+        pass inline_message_id and text by keyword.
+        """
         validate_text(text)
-        params = self._defaults({"text": text, **kwargs})
+        params = self._defaults({
+            "text": text,
+            **kwargs,
+        })
         if chat_id is not None:
             params["chat_id"] = chat_id
         if message_id is not None:
