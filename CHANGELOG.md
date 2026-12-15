@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.5.61] — 2026-12-15
+
+### Added
+
+- Added `Bot.get_me(force=True)` to bypass the cached bot identity and fetch fresh information from Telegram.
+- Added `Bot.refresh_me()` as a dedicated method to refresh and replace the cached bot identity.
+
+### Improved
+
+- Preserved the default `get_me()` cache: after the first successful fetch, subsequent calls return the cached `User` without another network request.
+- Added regression tests for cache reuse, forced refresh, and `refresh_me()`.
+
+# Changelog
+
 ## [1.5.6] — 2026-12-15
 
 ### Fixed
