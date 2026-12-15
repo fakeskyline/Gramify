@@ -1,6 +1,7 @@
 import json
 import os
 import sqlite3
+import tempfile
 import threading
 
 
@@ -84,10 +85,16 @@ class MemoryStorage(BaseStorage):
 
 
 class FileStorage(BaseStorage):
-    """JSON-file FSM storage that survives process restarts."""
+    """Atomic JSON-file FSM storage.
+
+    Writes are serialized between threads using this instance and committed
+    with an atomic replace. Use one FileStorage instance per file in a
+    process; separate processes or instances do not share an in-memory lock.
+    File and JSON errors are propagated to the caller.
+    """
 
     def __init__(self, path="fsm.json"):
-        self.path = path
+        self.path = os.fspath(path)
         self._lock = threading.RLock()
         if os.path.exists(self.path):
             with open(self.path, encoding="utf-8") as f:
@@ -98,47 +105,118 @@ class FileStorage(BaseStorage):
         self._data = blob.get("data", {})
 
     def _save(self):
-        tmp = self.path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump({"states": self._states, "data": self._data},
-                      f, ensure_ascii=False, indent=2)
-        os.replace(tmp, self.path)
+        directory = os.path.dirname(os.path.abspath(self.path))
+        fd, tmp_path = tempfile.mkstemp(
+            prefix=os.path.basename(self.path) + ".",
+            suffix=".tmp",
+            dir=directory,
+        )
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump(
+                    {"states": self._states, "data": self._data},
+                    f,
+                    ensure_ascii=False,
+                    indent=2,
+                )
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp_path, self.path)
+        except Exception:
+            try:
+                os.unlink(tmp_path)
+            except FileNotFoundError:
+                pass
+            raise
 
     def get_state(self, key):
         with self._lock:
             return self._states.get(_k(key))
 
     def set_state(self, key, state):
+        k = _k(key)
         with self._lock:
-            self._states[_k(key)] = state
-            self._save()
+            previous = self._states.get(k)
+            existed = k in self._states
+            self._states[k] = state
+            try:
+                self._save()
+            except Exception:
+                if existed:
+                    self._states[k] = previous
+                else:
+                    self._states.pop(k, None)
+                raise
 
     def get_data(self, key):
         with self._lock:
             return dict(self._data.get(_k(key), {}))
 
     def set_data(self, key, data):
+        k = _k(key)
         with self._lock:
-            self._data[_k(key)] = dict(data)
-            self._save()
+            previous = self._data.get(k)
+            existed = k in self._data
+            self._data[k] = dict(data)
+            try:
+                self._save()
+            except Exception:
+                if existed:
+                    self._data[k] = previous
+                else:
+                    self._data.pop(k, None)
+                raise
 
     def update_data(self, key, **kwargs):
+        k = _k(key)
         with self._lock:
-            k = _k(key)
-            data = dict(self._data.get(k, {}))
+            previous = self._data.get(k)
+            existed = k in self._data
+            data = dict(previous or {})
             data.update(kwargs)
             self._data[k] = data
-            self._save()
+            try:
+                self._save()
+            except Exception:
+                if existed:
+                    self._data[k] = previous
+                else:
+                    self._data.pop(k, None)
+                raise
             return dict(data)
+
+    def clear(self, key):
+        k = _k(key)
+        with self._lock:
+            old_state = self._states.pop(k, None)
+            had_state = k in self._states
+            old_data = self._data.pop(k, None)
+            had_data = k in self._data
+            try:
+                self._save()
+            except Exception:
+                if had_state:
+                    self._states[k] = old_state
+                if had_data:
+                    self._data[k] = old_data
+                raise
 
 
 class SQLiteStorage(BaseStorage):
-    """SQLite-backed FSM storage that survives process restarts."""
+    """Thread-safe SQLite FSM storage that survives process restarts.
+
+    Uses a serialized connection, WAL journaling and a busy timeout.
+    Database errors are propagated to the caller.
+    """
 
     def __init__(self, path="fsm.db"):
-        self.path = path
+        self.path = os.fspath(path)
         self._lock = threading.RLock()
-        self._conn = sqlite3.connect(path, check_same_thread=False)
+        self._conn = sqlite3.connect(
+            self.path, check_same_thread=False, timeout=5.0
+        )
+        self._conn.execute("PRAGMA busy_timeout = 5000")
+        self._conn.execute("PRAGMA journal_mode = WAL")
         self._conn.execute(
             "CREATE TABLE IF NOT EXISTS fsm ("
             "key TEXT PRIMARY KEY, state TEXT, data TEXT)"
@@ -157,12 +235,12 @@ class SQLiteStorage(BaseStorage):
 
     def set_state(self, key, state):
         with self._lock:
-            self._conn.execute(
-                "INSERT INTO fsm(key, state, data) VALUES(?,?,?) "
-                "ON CONFLICT(key) DO UPDATE SET state=excluded.state",
-                (_k(key), state, "{}"),
-            )
-            self._conn.commit()
+            with self._conn:
+                self._conn.execute(
+                    "INSERT INTO fsm(key, state, data) VALUES(?,?,?) "
+                    "ON CONFLICT(key) DO UPDATE SET state=excluded.state",
+                    (_k(key), state, "{}"),
+                )
 
     def get_data(self, key):
         with self._lock:
@@ -172,19 +250,20 @@ class SQLiteStorage(BaseStorage):
             return json.loads(row[1])
 
     def set_data(self, key, data):
+        encoded = json.dumps(data, ensure_ascii=False)
         with self._lock:
-            self._conn.execute(
-                "INSERT INTO fsm(key, state, data) VALUES(?,?,?) "
-                "ON CONFLICT(key) DO UPDATE SET data=excluded.data",
-                (_k(key), None, json.dumps(data, ensure_ascii=False)),
-            )
-            self._conn.commit()
+            with self._conn:
+                self._conn.execute(
+                    "INSERT INTO fsm(key, state, data) VALUES(?,?,?) "
+                    "ON CONFLICT(key) DO UPDATE SET data=excluded.data",
+                    (_k(key), None, encoded),
+                )
 
     def update_data(self, key, **kwargs):
         k = _k(key)
         with self._lock:
-            self._conn.execute("BEGIN IMMEDIATE")
-            try:
+            with self._conn:
+                self._conn.execute("BEGIN IMMEDIATE")
                 row = self._row(k)
                 data = json.loads(row[1]) if row and row[1] else {}
                 data.update(kwargs)
@@ -194,16 +273,15 @@ class SQLiteStorage(BaseStorage):
                     (k, row[0] if row else None,
                      json.dumps(data, ensure_ascii=False)),
                 )
-                self._conn.commit()
-            except Exception:
-                self._conn.rollback()
-                raise
             return dict(data)
 
     def clear(self, key):
         with self._lock:
-            self._conn.execute("DELETE FROM fsm WHERE key = ?", (_k(key),))
-            self._conn.commit()
+            with self._conn:
+                self._conn.execute(
+                    "DELETE FROM fsm WHERE key = ?", (_k(key),)
+                )
 
     def close(self):
-        self._conn.close()
+        with self._lock:
+            self._conn.close()
