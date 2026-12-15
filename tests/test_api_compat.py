@@ -80,6 +80,9 @@ def test_edit_message_text_uses_chat_first_positional_arguments():
     bot.api = FakeAPI()
     bot.parse_mode = None
     bot.disable_web_page_preview = None
+    bot.api.call = lambda method, **params: (
+        bot.api.calls.append((method, params)) or None
+    )
 
     bot.edit_message_text(-100123, 456, "Gramify edit")
 
@@ -94,6 +97,9 @@ def test_edit_message_text_supports_named_arguments():
     bot.api = FakeAPI()
     bot.parse_mode = None
     bot.disable_web_page_preview = None
+    bot.api.call = lambda method, **params: (
+        bot.api.calls.append((method, params)) or None
+    )
 
     bot.edit_message_text(
         chat_id="@example_channel",
