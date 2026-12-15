@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.5.62] — 2026-12-15
+
+### Added
+
+- Documented the `BaseStorage` extension interface and persistent FSM storage options.
+- Clarified that `MemoryStorage` remains the default and does not survive process restarts.
+- Added restart-persistence coverage for the built-in SQLite and JSON-file storages.
+
+### Improved
+
+- Added storage class documentation and synchronized SQLite connection closing with storage operations.
+
+
 ## [1.5.61] — 2026-12-15
 
 ### Added
