@@ -7,7 +7,7 @@ Synchronous Python. No aiohttp or httpx.
 [![Latest release](https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag&cacheSeconds=300)](https://github.com/fakeskyline/gramify/releases/latest)
 ![Python](https://img.shields.io/badge/CI_Python-3.10%20%7C%203.12%20%7C%203.13-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-![PyPI](https://img.shields.io/badge/PyPI-Unavailable-red)
+[![PyPI](https://img.shields.io/pypi/v/gramify)](https://pypi.org/project/gramify/)
 [![Glory to Ukraine](https://img.shields.io/badge/Glory%20to%20Ukraine-%F0%9F%87%BA%F0%9F%87%A6-0057B7?style=flat)](https://en.wikipedia.org/wiki/Ukraine)
 
 [English](README.md) | [Русский](README.ru.md) | [Українська](README.uk.md)
@@ -23,30 +23,27 @@ required runtime dependency is urllib3; Requests is an optional fallback.
 
 ## Install
 
-Install the latest stable source archive from GitHub Releases using this
-version-independent URL:
+Install the latest stable release from PyPI:
 
 ```bash
-python -m pip install --upgrade https://github.com/fakeskyline/gramify/releases/latest/download/gramify.tar.gz
+python -m pip install --upgrade gramify
 ```
 
-For the optional Requests fallback:
+For the optional Requests transport:
 
 ```bash
-python -m pip install --upgrade "gramify[requests] @ https://github.com/fakeskyline/gramify/releases/latest/download/gramify.tar.gz"
+python -m pip install --upgrade "gramify[requests]"
 ```
 
-Requires Python 3.9+.
+Requires Python 3.9 or newer. To install a specific release:
 
-**Release security:** GitHub Releases provide source archives with SHA-256
-checksums and keyless Sigstore signature bundles signed by the project's
-GitHub Actions release workflow. Verify the checksum and signature before
-installing.
+```bash
+python -m pip install "gramify==1.5.63"
+```
 
-**PyPI is unavailable for this project.** The existing listing is outdated
-because the maintainer lost access to the PyPI account. New versions are
-published only through [GitHub Releases](https://github.com/fakeskyline/gramify/releases);
-do not install the obsolete package by name from the default package index.
+PyPI is the official package distribution channel. The source code and
+development history are available in the
+[GitHub repository](https://github.com/fakeskyline/gramify).
 
 ## Quick start
 
@@ -234,7 +231,8 @@ server-side.
 ## Documentation
 
 - [Full beginner's guide (ABOUT.md)](ABOUT.md)
-- [Changelog](CHANGELOG.md)
+- [Русское руководство](ABOUT.ru.md) · [Український посібник](ABOUT.uk.md)
+- [Changelog](CHANGELOG.md) · [История изменений](CHANGELOG.ru.md) · [Історія змін](CHANGELOG.uk.md)
 - [Native extension](native/README.md)
 - [Echo bot example](examples/echo_bot.py)
 
@@ -266,10 +264,4 @@ API calls.
 
 ## Releases and package source
 
-GitHub Releases are the only official distribution channel. Each release
-includes a versioned source archive and the stable `gramify.tar.gz` asset
-served from the latest-release URL, along with SHA-256 checksums and Sigstore
-signature bundles.
-
-The PyPI listing is an old, abandoned package entry and will not receive
-updates because the maintainer no longer has access to that account.
+PyPI is the official distribution channel for released Gramify packages. Install with `python -m pip install --upgrade gramify`. GitHub Releases remain available for source archives, SHA-256 checksums, and Sigstore signature bundles.
