@@ -12,6 +12,8 @@ Synchronous Python. No aiohttp or httpx.
 
 [English](README.md) | [Русский](README.ru.md) | [Українська](README.uk.md)
 
+**GitHub:** https://github.com/fakeskyline/gramify · **PyPI:** https://pypi.org/project/gramify/
+
 ## Why gramify?
 
 Gramify uses `urllib3` with a keep-alive connection pool by default. Its only
@@ -26,13 +28,13 @@ required runtime dependency is urllib3; Requests is an optional fallback.
 Install the latest stable release from PyPI:
 
 ```bash
-python -m pip install --upgrade gramify
+pip install gramify
 ```
 
-For the optional Requests transport:
+To install Gramify with the optional Requests transport:
 
 ```bash
-python -m pip install --upgrade "gramify[requests]"
+pip install "gramify[requests]"
 ```
 
 Requires Python 3.9 or newer. To install a specific release:
