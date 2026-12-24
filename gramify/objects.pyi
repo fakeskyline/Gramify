@@ -1,6 +1,6 @@
 """Static names for the generated Telegram Bot API runtime models."""
 from __future__ import annotations
-from typing import Any
+from typing import Any, Optional
 
 class TelegramObject:
     def __init__(self, **fields: Any) -> None: ...
@@ -39,13 +39,13 @@ class BotFullInfo(TelegramObject):
     id: int
     is_bot: bool
     first_name: str
-    username: str
-    active_usernames: list[str]
+    username: Optional[str]
+    active_usernames: Optional[list[str]]
     can_join_groups: bool
     can_read_all_group_messages: bool
     supports_guest_queries: bool
     supports_inline_queries: bool
-    inline_query_placeholder: str
+    inline_query_placeholder: Optional[str]
     needs_inline_query_location: bool
     can_connect_to_business: bool
     has_main_web_app: bool
