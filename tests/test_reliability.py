@@ -22,7 +22,14 @@ class _PollingAPI:
         if method == "getUpdates":
             self.calls += 1
             self.bot._running = False
-            return [{"update_id": 1, "message": {"message_id": 1}}]
+            return [{
+                "update_id": 1,
+                "message": {
+                    "message_id": 1,
+                    "date": 1,
+                    "chat": {"id": 1, "type": "private"},
+                },
+            }]
         raise AssertionError(method)
 
     def close(self):
@@ -252,7 +259,11 @@ class _PollAPI:
 
     def call(self, method, **params):
         self.calls.append((method, params))
-        return {}
+        return {
+            "message_id": 1,
+            "date": 1,
+            "chat": {"id": 1, "type": "private"},
+        }
 
 
 def _poll_bot():
