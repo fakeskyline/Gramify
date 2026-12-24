@@ -12,6 +12,8 @@
 
 [English](README.md) | [Русский](README.ru.md) | [Українська](README.uk.md)
 
+**GitHub:** https://github.com/fakeskyline/gramify · **PyPI:** https://pypi.org/project/gramify/
+
 ## Чому gramify?
 
 За замовчуванням Gramify використовує `urllib3` з пулом keep-alive з’єднань.
@@ -26,13 +28,13 @@
 Установіть найновішу стабільну версію з PyPI:
 
 ```bash
-python -m pip install --upgrade gramify
+pip install gramify
 ```
 
-Для необов’язкового резервного транспорту Requests:
+Щоб установити Gramify з необов’язковим резервним транспортом Requests:
 
 ```bash
-python -m pip install --upgrade "gramify[requests]"
+pip install "gramify[requests]"
 ```
 
 Потрібен Python 3.9 або новіший. Щоб установити конкретну версію:
