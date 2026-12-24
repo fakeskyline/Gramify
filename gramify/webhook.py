@@ -22,6 +22,8 @@ class WebhookServer:
         self.max_bytes = max_bytes
         self._server = None
         self._thread = None
+        self._lock = threading.RLock()
+        self._serving = threading.Event()
 
     def _make_handler(self):
         bot = self.bot
@@ -59,9 +61,12 @@ class WebhookServer:
                     return
 
                 raw = self.rfile.read(length)
+                if len(raw) != length:
+                    self._reply(400, {"ok": False, "error": "incomplete body"})
+                    return
                 try:
                     data = json.loads(raw)
-                except json.JSONDecodeError:
+                except (json.JSONDecodeError, UnicodeDecodeError):
                     self._reply(400, {"ok": False, "error": "bad json"})
                     return
 
@@ -98,25 +103,58 @@ class WebhookServer:
 
         return Handler
 
+    def _serve(self, server):
+        self._serving.set()
+        try:
+            server.serve_forever()
+        finally:
+            server.server_close()
+            with self._lock:
+                if self._server is server:
+                    self._server = None
+                    self._thread = None
+                    self._serving.clear()
+
     def start(self, blocking=True):
-        self._server = ThreadingHTTPServer(
-            (self.host, self.port), self._make_handler()
-        )
+        with self._lock:
+            if self._server is not None:
+                raise RuntimeError("Webhook server is already running")
+            self._serving.clear()
+            server = ThreadingHTTPServer(
+                (self.host, self.port), self._make_handler()
+            )
+            self._server = server
+
         log.info("webhook server on %s:%s%s",
                  self.host, self.port, self.path)
         if blocking:
-            self._server.serve_forever()
+            self._serve(server)
         else:
-            self._thread = threading.Thread(
-                target=self._server.serve_forever, daemon=True
+            thread = threading.Thread(
+                target=self._serve, args=(server,), daemon=True
             )
-            self._thread.start()
+            with self._lock:
+                self._thread = thread
+            thread.start()
 
     def stop(self):
-        if self._server:
-            self._server.shutdown()
-            self._server.server_close()
-            self._server = None
+        with self._lock:
+            server = self._server
+            thread = self._thread
+        if server is None:
+            return
+
+        self._serving.wait()
+        server.shutdown()
+        if thread is not None and thread is not threading.current_thread():
+            thread.join()
+        else:
+            server.server_close()
+            with self._lock:
+                if self._server is server:
+                    self._server = None
+                    self._thread = None
+                    self._serving.clear()
 
     def install(self, public_url):
         if not public_url.startswith("https://"):
