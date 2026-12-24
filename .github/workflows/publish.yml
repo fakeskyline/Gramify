@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/publish.yml"
+      - "README.pypi.md"
 
 permissions:
   contents: read
@@ -35,6 +36,22 @@ jobs:
 
       - name: Install build
         run: python -m pip install --upgrade build
+
+      - name: Select the PyPI README
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          pyproject = Path("pyproject.toml")
+          content = pyproject.read_text(encoding="utf-8")
+          old = 'readme = "README.md"'
+          new = 'readme = "README.pypi.md"'
+
+          if old not in content:
+              raise SystemExit("Could not find the expected readme setting in pyproject.toml")
+
+          pyproject.write_text(content.replace(old, new, 1), encoding="utf-8")
+          PY
 
       - name: Build source distribution only
         run: python -m build --sdist
