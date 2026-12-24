@@ -7,7 +7,7 @@
 [![Latest release](https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag&cacheSeconds=300)](https://github.com/fakeskyline/gramify/releases/latest)
 ![Python](https://img.shields.io/badge/CI_Python-3.10%20%7C%203.12%20%7C%203.13-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-![PyPI](https://img.shields.io/badge/PyPI-Unavailable-red)
+[![PyPI](https://img.shields.io/pypi/v/gramify)](https://pypi.org/project/gramify/)
 [![Glory to Ukraine](https://img.shields.io/badge/Glory%20to%20Ukraine-%F0%9F%87%BA%F0%9F%87%A6-0057B7?style=flat)](https://en.wikipedia.org/wiki/Ukraine)
 
 [English](README.md) | [Русский](README.ru.md) | [Українська](README.uk.md)
@@ -23,23 +23,26 @@
 
 ## Установка
 
-Установите последний стабильный архив исходников из GitHub Releases по постоянной ссылке:
+Установите последнюю стабильную версию из PyPI:
 
 ```bash
-python -m pip install --upgrade https://github.com/fakeskyline/gramify/releases/latest/download/gramify.tar.gz
+python -m pip install --upgrade gramify
 ```
 
 Для необязательного резервного транспорта Requests:
 
 ```bash
-python -m pip install --upgrade "gramify[requests] @ https://github.com/fakeskyline/gramify/releases/latest/download/gramify.tar.gz"
+python -m pip install --upgrade "gramify[requests]"
 ```
 
-Требуется Python 3.9 или новее.
+Требуется Python 3.9 или новее. Чтобы установить конкретную версию:
 
-**Безопасность релизов:** GitHub Releases предоставляет архивы исходников с SHA-256 контрольными суммами и комплектами подписей Sigstore без ключей, подписанными релизным workflow GitHub Actions. Перед установкой проверьте контрольную сумму и подпись.
+```bash
+python -m pip install "gramify==1.5.63"
+```
 
-**PyPI для этого проекта недоступен.** Существующая страница устарела, поскольку сопровождающий потерял доступ к аккаунту PyPI. Новые версии публикуются только через [GitHub Releases](https://github.com/fakeskyline/gramify/releases); не устанавливайте устаревший пакет по имени из стандартного индекса.
+PyPI — официальный канал распространения пакета. Исходный код и историю
+разработки можно найти в [репозитории GitHub](https://github.com/fakeskyline/gramify).
 
 ## Быстрый старт
 
@@ -237,6 +240,4 @@ Gramify распространяется по разрешительной ли�
 
 ## Релизы и источник пакета
 
-GitHub Releases — единственный официальный канал распространения. Каждый релиз содержит архив исходников с номером версии и стабильный файл `gramify.tar.gz` по ссылке на последний релиз, а также SHA-256 контрольные суммы и комплекты подписей Sigstore.
-
-Страница PyPI — старая заброшенная запись, которая не обновляется, поскольку сопровождающий больше не имеет доступа к аккаунту.
+PyPI — официальный канал распространения опубликованных версий Gramify. Установка выполняется командой `python -m pip install --upgrade gramify`. В GitHub Releases по-прежнему доступны архивы исходников, SHA-256 контрольные суммы и комплекты подписей Sigstore.
