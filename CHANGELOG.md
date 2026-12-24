@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.5.63] — 2026-12-24
+
+### Added
+
+- Added a dedicated runtime `BotFullInfo` model for Bot API 10.5 `getMe` responses, including the new bot settings fields and forward-compatible unknown fields.
+- Added regression coverage for `setMySettings`, `BotFullInfo`, expandable rich-message quotation blocks, and `WriteAccessAllowed.inviter`.
+
+### Fixed
+
+- Updated `get_me()` and `refresh_me()` to return and cache `BotFullInfo` instead of `User`, matching Telegram Bot API 10.5.
+- Updated static model annotations for `BotFullInfo` and expandable quotation `blocks`.
+
+### Changed
+
+- Bumped package version to `1.5.63`.
+
 ## [1.5.62] — 2026-12-15
 
 ### Added
