@@ -294,6 +294,11 @@ def test_send_poll_validates_correct_option_and_preserves_text():
         bot.send_poll(
             1, "Question", ["Yes", "No"], type="quiz", correct_option_id=2
         )
+    with pytest.raises(ValidationError, match="must be an integer"):
+        bot.send_poll(
+            1, "Question", ["Yes", "No"], type="quiz",
+            correct_option_id="not-an-index"
+        )
 
     bot.send_poll(
         1, "Question", ["Yes", "No"], type="quiz", correct_option_id=1
