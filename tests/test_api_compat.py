@@ -119,7 +119,7 @@ def test_edit_message_text_supports_named_arguments():
 
 
 def test_get_me_caches_first_result():
-    from gramify.types import User
+    from gramify import BotFullInfo
 
     bot = Bot.__new__(Bot)
     bot.api = FakeAPI()
@@ -133,6 +133,7 @@ def test_get_me_caches_first_result():
     second = bot.get_me()
 
     assert first is second
+    assert isinstance(first, BotFullInfo)
     assert first.id == 123
     assert bot.api.calls == [("get_me", {})]
 
@@ -152,6 +153,9 @@ def test_get_me_force_refreshes_cache():
     original = bot.get_me()
     refreshed = bot.get_me(force=True)
 
+    from gramify import BotFullInfo
+
+    assert isinstance(original, BotFullInfo)
     assert original.first_name == "Old"
     assert refreshed.first_name == "New"
     assert bot._me is refreshed
@@ -173,6 +177,104 @@ def test_refresh_me_updates_cached_identity():
     bot.get_me()
     refreshed = bot.refresh_me()
 
+    from gramify import BotFullInfo
+
+    assert isinstance(refreshed, BotFullInfo)
     assert refreshed.first_name == "After"
     assert bot._me is refreshed
     assert len(bot.api.calls) == 2
+
+
+
+def test_get_me_parses_bot_full_info_fields():
+    from gramify import BotFullInfo
+
+    payload = {
+        "id": 123,
+        "is_bot": True,
+        "first_name": "Gramify",
+        "username": "gramify_bot",
+        "active_usernames": ["gramify_bot", "gramify_helper_bot"],
+        "can_join_groups": True,
+        "can_read_all_group_messages": False,
+        "supports_guest_queries": False,
+        "supports_inline_queries": True,
+        "inline_query_placeholder": "Search",
+        "needs_inline_query_location": False,
+        "can_connect_to_business": True,
+        "has_main_web_app": False,
+        "has_topics_enabled": True,
+        "allows_users_to_create_topics": True,
+        "has_topic_sidebar": True,
+        "can_manage_bots": False,
+        "supports_join_request_queries": True,
+        "future_field": {"enabled": True},
+    }
+    bot = Bot.__new__(Bot)
+    bot.api = FakeAPI()
+    bot._me = None
+    bot.api.call = lambda method, **params: payload
+
+    info = bot.get_me()
+
+    assert isinstance(info, BotFullInfo)
+    assert info.active_usernames == ["gramify_bot", "gramify_helper_bot"]
+    assert info.has_topic_sidebar is True
+    assert info.future_field == {"enabled": True}
+    assert info.to_dict() == payload
+
+
+def test_set_my_settings_forwards_bot_api_10_5_parameters():
+    bot = Bot.__new__(Bot)
+    bot.api = FakeAPI()
+    params = {
+        "supports_inline_queries": True,
+        "inline_query_placeholder": "Find things",
+        "needs_inline_query_location": False,
+        "inline_feedback_share_denominator": 100,
+        "can_join_groups": True,
+        "can_read_all_group_messages": False,
+        "can_connect_to_business": True,
+        "can_manage_bots": False,
+        "supports_guest_queries": True,
+        "supports_join_request_queries": True,
+        "has_topics_enabled": True,
+        "allows_users_to_create_topics": True,
+        "has_topic_sidebar": True,
+        "can_communicate_with_bots": False,
+        "callback_query_mode": "auto",
+    }
+
+    assert bot.set_my_settings(**params) == {"ok": True}
+    assert bot.api.calls == [("set_my_settings", params)]
+
+
+def test_expandable_rich_block_uses_nested_blocks():
+    from gramify import InputRichBlockExpandableBlockQuotation
+    from gramify.api import _serialize
+
+    quotation = InputRichBlockExpandableBlockQuotation(
+        blocks=[
+            {"type": "paragraph", "text": "A quoted paragraph"},
+            {"type": "divider"},
+        ]
+    )
+    assert _serialize(quotation) == {
+        "blocks": [
+            {"type": "paragraph", "text": "A quoted paragraph"},
+            {"type": "divider"},
+        ]
+    }
+
+
+def test_write_access_allowed_preserves_inviter_field():
+    from gramify import WriteAccessAllowed
+
+    allowed = WriteAccessAllowed.from_dict({
+        "web_app_name": "Gramify",
+        "from_request": False,
+        "inviter": {"id": 42, "is_bot": False, "first_name": "Owner"},
+    })
+    assert allowed.inviter == {
+        "id": 42, "is_bot": False, "first_name": "Owner"
+    }
