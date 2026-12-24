@@ -278,3 +278,20 @@ def test_write_access_allowed_preserves_inviter_field():
     assert allowed.inviter == {
         "id": 42, "is_bot": False, "first_name": "Owner"
     }
+
+
+def test_public_model_exports_match_runtime_registry_and_stubs():
+    import gramify
+    from pathlib import Path
+    from gramify.objects import MODEL_REGISTRY
+
+    for name, model in MODEL_REGISTRY.items():
+        assert getattr(gramify, name) is model
+        assert name in gramify.__all__
+
+    package = Path(__file__).resolve().parents[1] / "gramify"
+    bot_stub = (package / "bot.pyi").read_text(encoding="utf-8")
+    assert "drop_pending_updates: bool" in bot_stub
+    assert "skip_delete_webhook: bool" in bot_stub
+    assert 'type: str = "regular"' in bot_stub
+    assert "correct_option_id: Optional[int] = None" in bot_stub
