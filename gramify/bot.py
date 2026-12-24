@@ -515,7 +515,12 @@ class Bot:
                 )
 
         if correct_option_id is not None:
-            correct_option_id = int(correct_option_id)
+            try:
+                correct_option_id = int(correct_option_id)
+            except (TypeError, ValueError) as error:
+                raise ValidationError(
+                    "correct_option_id must be an integer"
+                ) from error
             if type != "quiz":
                 raise ValidationError(
                     "correct_option_id is only valid for quiz polls"
