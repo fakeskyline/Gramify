@@ -14,7 +14,8 @@ from .filters import _ensure as _ensure_filter, build_named
 from .fsm import FSMContext, MemoryStorage
 from .logger import get_logger
 from .security import safe_path, check_size, validate_text
-from .types import Message, Update, User
+from .types import Message, Update
+from .objects import BotFullInfo
 from .utils import split_message
 
 log = get_logger("gramify")
@@ -400,7 +401,7 @@ class Bot:
         Pass force=True to bypass the cache and fetch fresh bot information.
         """
         if force or self._me is None:
-            self._me = User.from_dict(self.api.call("get_me"))
+            self._me = BotFullInfo.from_dict(self.api.call("get_me"))
         return self._me
 
     def refresh_me(self):
