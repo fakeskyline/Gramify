@@ -5,7 +5,7 @@ JSON, and Telegram bots from scratch, and explains every design decision
 inside `gramify`. Read it end-to-end once — you will understand not just
 this library, but how any Telegram bot framework works under the hood.
 
-Current version: **1.5.5**
+Current version: **1.5.63**
 
 ---
 
@@ -1358,25 +1358,29 @@ disappears and the final message appears as a new message in the chat.
 
 ## 18. Installation, transports, and releases
 
-Gramify **1.5.3** is distributed exclusively through GitHub Releases. Each
-release provides a versioned source archive and a stable `gramify.tar.gz` asset,
-with SHA-256 checksums and keyless Sigstore signature bundles.
-The PyPI project page is an outdated listing and will remain outdated because
-the maintainer no longer has access to the PyPI account. Do not install Gramify
-by package name from the default package index; install the archive from the
-GitHub release instead.
-
-Install the current release:
+Gramify **1.5.63** is published on PyPI. Install the latest stable version with:
 
 ```bash
-python -m pip install --upgrade https://github.com/fakeskyline/gramify/releases/latest/download/gramify.tar.gz
+python -m pip install --upgrade gramify
 ```
 
-To install the optional Requests transport too:
+To install a specific version:
 
 ```bash
-python -m pip install --upgrade "gramify[requests] @ https://github.com/fakeskyline/gramify/releases/latest/download/gramify.tar.gz"
+python -m pip install "gramify==1.5.63"
 ```
+
+For the optional Requests transport:
+
+```bash
+python -m pip install --upgrade "gramify[requests]"
+```
+
+PyPI is the official package distribution channel. The project source,
+release archives, SHA-256 checksums, and Sigstore signature bundles are
+available from [GitHub Releases](https://github.com/fakeskyline/gramify/releases).
+
+### HTTP transport selection
 
 ### HTTP transport selection
 
