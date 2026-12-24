@@ -9,6 +9,15 @@ from .types import Update
 log = get_logger("gramify.webhook")
 
 
+class _WebhookHTTPServer(ThreadingHTTPServer):
+    def __init__(self, address, handler, serving_event):
+        self._serving_event = serving_event
+        super().__init__(address, handler)
+
+    def service_actions(self):
+        self._serving_event.set()
+
+
 class WebhookServer:
     def __init__(self, bot, host="127.0.0.1", port=8080, path="/webhook",
                  secret_token=None, max_bytes=MAX_WEBHOOK_BYTES):
@@ -104,9 +113,8 @@ class WebhookServer:
         return Handler
 
     def _serve(self, server):
-        self._serving.set()
         try:
-            server.serve_forever()
+            server.serve_forever(poll_interval=0.05)
         finally:
             server.server_close()
             with self._lock:
@@ -120,8 +128,8 @@ class WebhookServer:
             if self._server is not None:
                 raise RuntimeError("Webhook server is already running")
             self._serving.clear()
-            server = ThreadingHTTPServer(
-                (self.host, self.port), self._make_handler()
+            server = _WebhookHTTPServer(
+                (self.host, self.port), self._make_handler(), self._serving
             )
             self._server = server
 
