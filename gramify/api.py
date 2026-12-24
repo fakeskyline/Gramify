@@ -144,6 +144,28 @@ class TelegramAPI:
             raise TelegramError(f"HTTP error: {e}") from e
         return self._parse(raw)
 
+    @staticmethod
+    def _check_file_response(status, headers, body):
+        content_type = (headers.get("Content-Type", "")
+                        if headers is not None else "")
+        is_json = "application/json" in content_type.lower()
+        if not 200 <= status < 300 or is_json:
+            try:
+                TelegramAPI._parse(body)
+            except TelegramError as error:
+                if not 200 <= status < 300:
+                    raise TelegramError(
+                        f"File download failed (HTTP {status}): "
+                        f"{error.description}",
+                        error.error_code,
+                        error.response,
+                    ) from error
+                raise
+            raise TelegramError(
+                f"Unexpected JSON response while downloading file "
+                f"(HTTP {status})"
+            )
+
     def stream_file(self, file_path, chunk_size=64 * 1024):
         url = f"{self.file_url}/{file_path}"
         if self._active_backend == "requests":
@@ -152,6 +174,15 @@ class TelegramAPI:
                     url, stream=True, timeout=(self.connect_timeout, self.timeout)
                 )
                 try:
+                    if not 200 <= response.status_code < 300 or (
+                        "application/json" in response.headers.get(
+                            "Content-Type", ""
+                        ).lower()
+                    ):
+                        self._check_file_response(
+                            response.status_code, response.headers,
+                            response.content,
+                        )
                     for chunk in response.iter_content(chunk_size=chunk_size):
                         if chunk:
                             yield chunk
@@ -170,6 +201,13 @@ class TelegramAPI:
             yield from self.stream_file(file_path, chunk_size)
             return
         try:
+            status = getattr(response, "status", 200)
+            headers = getattr(response, "headers", {})
+            content_type = headers.get("Content-Type", "")
+            if not 200 <= status < 300 or "application/json" in content_type.lower():
+                body = response.read()
+                self._check_file_response(status, headers, body)
+                return
             while True:
                 chunk = response.read(chunk_size)
                 if not chunk:

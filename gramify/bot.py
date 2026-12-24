@@ -490,19 +490,59 @@ class Bot:
     def send_poll(self, chat_id, question, options, is_anonymous=True,
                   type="regular", allows_multiple_answers=False,
                   correct_option_id=None, explanation=None, **kwargs):
+        question = str(question)
+        if not question or len(question) > 300:
+            raise ValidationError("Poll question must contain 1-300 characters")
+
+        options = list(options)
+        if not 2 <= len(options) <= 12:
+            raise ValidationError("A poll must have between 2 and 12 options")
+
+        normalized_options = []
+        for index, option in enumerate(options):
+            option = str(option)
+            if not option or len(option) > 100:
+                raise ValidationError(
+                    f"Poll option {index + 1} must contain 1-100 characters"
+                )
+            normalized_options.append({"text": option})
+
+        if explanation is not None:
+            explanation = str(explanation)
+            if len(explanation) > 200:
+                raise ValidationError(
+                    "Poll explanation must not exceed 200 characters"
+                )
+
+        if correct_option_id is not None:
+            try:
+                correct_option_id = int(correct_option_id)
+            except (TypeError, ValueError) as error:
+                raise ValidationError(
+                    "correct_option_id must be an integer"
+                ) from error
+            if type != "quiz":
+                raise ValidationError(
+                    "correct_option_id is only valid for quiz polls"
+                )
+            if not 0 <= correct_option_id < len(normalized_options):
+                raise ValidationError(
+                    "correct_option_id must reference an existing option"
+                )
+
         params = self._defaults({
             "chat_id": chat_id,
-            "question": str(question)[:300],
-            "options": [{"text": str(o)[:100]} for o in options],
+            "question": question,
+            "options": normalized_options,
             "is_anonymous": bool(is_anonymous),
             "type": type,
             "allows_multiple_answers": bool(allows_multiple_answers),
             **kwargs,
         })
         if correct_option_id is not None:
-            params["correct_option_id"] = int(correct_option_id)
+            params["correct_option_id"] = correct_option_id
         if explanation is not None:
-            params["explanation"] = str(explanation)[:200]
+            params["explanation"] = explanation
         return Message.from_dict(self.api.call("send_poll", **params))
 
     def send_location(self, chat_id, latitude, longitude,
@@ -595,9 +635,12 @@ class Bot:
             log.info("Received Ctrl+C, stopping polling")
         finally:
             self._running = False
-            if self._executor:
-                self._executor.shutdown(wait=False)
-                self._executor = None
+            # Drain worker tasks before run_polling() closes API/FSM resources.
+            executor = self._executor
+            if executor is not None:
+                executor.shutdown(wait=True)
+                if self._executor is executor:
+                    self._executor = None
 
     def run_polling(self, **kwargs):
         try:

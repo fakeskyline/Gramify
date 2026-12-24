@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.5.64] — 2026-12-24
+
+### Fixed
+
+- Wait for active polling worker handlers to finish before polling shutdown completes, keeping API and FSM resources available until handlers drain.
+- Return clear HTTP 400 responses for malformed UTF-8 webhook payloads and incomplete request bodies.
+- Prevent duplicate webhook server starts and make stop/restart lifecycle deterministic.
+- Check file-download HTTP status and Telegram JSON error responses for both urllib3 and requests backends; always release response resources.
+- Validate poll question, option count, option text, explanation, and quiz correct-option index instead of silently truncating user input.
+
+### Improved
+
+- Added regression tests for active-handler shutdown, webhook edge cases and lifecycle, both file-download backends, and poll validation.
+- Synchronized the runtime `send_poll()` signature with `bot.pyi`.
+
+### Changed
+
+- Bumped package version to `1.5.64`.
+
 ## [1.5.63] — 2026-12-24
 
 ### Added
