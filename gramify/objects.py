@@ -513,6 +513,30 @@ VideoChatStarted
 VideoQuality
 """.split()
 
+class BotFullInfo(TelegramObject):
+    """Full information about the bot returned by Telegram Bot API 10.5+."""
+    __annotations__ = {
+        "id": int,
+        "is_bot": bool,
+        "first_name": str,
+        "username": Any,
+        "active_usernames": Any,
+        "can_join_groups": bool,
+        "can_read_all_group_messages": bool,
+        "supports_guest_queries": bool,
+        "supports_inline_queries": bool,
+        "inline_query_placeholder": Any,
+        "needs_inline_query_location": bool,
+        "can_connect_to_business": bool,
+        "has_main_web_app": bool,
+        "has_topics_enabled": bool,
+        "allows_users_to_create_topics": bool,
+        "has_topic_sidebar": bool,
+        "can_manage_bots": bool,
+        "supports_join_request_queries": bool,
+    }
+
+
 MODEL_REGISTRY = {}
 
 
@@ -525,7 +549,9 @@ def _make_model(name):
 
 
 for _name in dict.fromkeys(_OBJECT_NAMES):
-    MODEL_REGISTRY[_name] = _make_model(_name)
+    MODEL_REGISTRY[_name] = (
+        BotFullInfo if _name == "BotFullInfo" else _make_model(_name)
+    )
     globals()[_name] = MODEL_REGISTRY[_name]
 
 
