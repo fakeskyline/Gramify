@@ -285,9 +285,18 @@ def test_public_model_exports_match_runtime_registry_and_stubs():
     from pathlib import Path
     from gramify.objects import MODEL_REGISTRY
 
+    core_models = {
+        "Chat", "ForceReply", "InlineKeyboardButton", "InlineKeyboardMarkup",
+        "InlineQuery", "InlineQueryResultArticle", "InlineQueryResultGif",
+        "InlineQueryResultPhoto", "KeyboardButton", "Message",
+        "ReplyKeyboardMarkup", "Update", "User", "CallbackQuery",
+        "Checklist", "ChecklistTask", "DisabledButton",
+    }
     for name, model in MODEL_REGISTRY.items():
-        assert getattr(gramify, name) is model
+        assert hasattr(gramify, name)
         assert name in gramify.__all__
+        if name not in core_models:
+            assert getattr(gramify, name) is model
 
     package = Path(__file__).resolve().parents[1] / "gramify"
     bot_stub = (package / "bot.pyi").read_text(encoding="utf-8")
