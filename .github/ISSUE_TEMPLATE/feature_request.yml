@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest an idea or improvement for Gramify.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea for Gramify? Describe it below.
+        You don't need to write a technical specification — explain what would be useful to you.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to improve?
+      description: Describe the problem or need behind your idea.
+      placeholder: What is difficult or missing?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would you like to happen?
+      description: Describe your idea or how you imagine it working.
+      placeholder: Your suggestion...
+    validations:
+      required: false
