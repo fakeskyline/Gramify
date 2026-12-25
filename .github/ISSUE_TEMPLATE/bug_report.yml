@@ -8,6 +8,13 @@ body:
       value: |
         Found a bug? Tell us what happened in your own words.
         You don't need to fill in technical details — we'll ask if we need more information.
+
+        If possible, please include:
+        - [ ] Gramify version
+        - [ ] Python version
+        - [ ] Operating system
+        - [ ] Minimal code example to reproduce the issue
+
         Please don't include bot tokens, passwords, API keys, or other secrets.
   - type: textarea
     id: description
