@@ -32,6 +32,17 @@ Current version: **1.5.65**
 19. [Further reading](#19-further-reading)
 ---
 
+
+## Documentation translations
+
+The following project documents are available in English, Russian, and Ukrainian:
+
+| Document | English (original) | Русский | Українська |
+|---|---|---|---|
+| Migration guide | [MIGRATION.md](MIGRATION.md) | [MIGRATION.ru.md](MIGRATION.ru.md) | [MIGRATION.uk.md](MIGRATION.uk.md) |
+| Security policy | [SECURITY.md](SECURITY.md) | [SECURITY.ru.md](SECURITY.ru.md) | [SECURITY.uk.md](SECURITY.uk.md) |
+| Contribution guide | [CONTRIBUTING.md](CONTRIBUTING.md) | [CONTRIBUTING.ru.md](CONTRIBUTING.ru.md) | [CONTRIBUTING.uk.md](CONTRIBUTING.uk.md) |
+
 ## 1. What is a Telegram bot
 
 A **Telegram bot** is an automated account. You talk to it like a person,
