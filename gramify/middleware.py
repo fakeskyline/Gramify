@@ -30,6 +30,8 @@ class LoggingMiddleware(BaseMiddleware):
 
 class ThrottlingMiddleware(BaseMiddleware):
     def __init__(self, rate=0.5, key_func=None, cleanup_every=1000):
+        if isinstance(rate, bool):
+            raise ValueError("rate must be a finite non-negative number")
         try:
             rate = float(rate)
         except (TypeError, ValueError) as error:
