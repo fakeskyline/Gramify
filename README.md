@@ -256,6 +256,7 @@ Telegram accepts every new method or parameter.
 - [Optional performance and memory benchmarks](benchmarks/README.md)
 - [TeleBot migration guide](MIGRATION.md)
 - [Security policy](SECURITY.md)
+- [Contributing and pre-commit setup](CONTRIBUTING.md)
 - [Echo bot example](examples/echo_bot.py)
 
 ## License
