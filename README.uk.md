@@ -58,7 +58,7 @@ pip install "gramify[requests]"
 Потрібен Python 3.9 або новіший. Щоб установити конкретну версію:
 
 ```bash
-python -m pip install "gramify==1.5.66"
+python -m pip install "gramify==1.5.67"
 ```
 
 PyPI — офіційний канал поширення пакета. Вихідний код та історію
