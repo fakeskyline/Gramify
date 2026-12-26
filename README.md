@@ -75,59 +75,6 @@ Read the [Gramify documentation and beginner's guide](https://github.com/fakesky
 
 More resources: [Examples](https://github.com/fakeskyline/Gramify/tree/main/examples) · [Changelog](https://github.com/fakeskyline/Gramify/blob/main/CHANGELOG.md) · [Migration guide](https://github.com/fakeskyline/Gramify/blob/main/MIGRATION.md) · [Issue tracker](https://github.com/fakeskyline/Gramify/issues)
 
-## Why gramify?
-
-Gramify uses `urllib3` with a keep-alive connection pool by default. Its only
-required runtime dependency is urllib3; Requests is an optional fallback.
-
-- **Small** — one required runtime dependency
-- **Sync** — straightforward handlers and debugging
-- **Flexible** — typed models and dynamic access to Telegram Bot API methods
-
-## Install
-
-Install the latest stable release from PyPI:
-
-```bash
-pip install gramify
-```
-
-To install Gramify with the optional Requests transport:
-
-```bash
-pip install "gramify[requests]"
-```
-
-Requires Python 3.9 or newer. To install a specific release:
-
-```bash
-python -m pip install "gramify==1.5.65"
-```
-
-PyPI is the official package distribution channel. The source code and
-development history are available in the
-[GitHub repository](https://github.com/fakeskyline/gramify).
-
-## Quick start
-
-```python
-from gramify import Bot
-
-bot = Bot("YOUR_TOKEN", parse_mode="HTML")
-
-@bot.message_handler(commands=["start"])
-def start(msg):
-    bot.send_message(msg.chat.id, f"Hi, <b>{msg.from_user.first_name}</b>!")
-
-@bot.message_handler(content_types=["text"])
-def echo(msg):
-    bot.send_message(msg.chat.id, f"You said: <b>{msg.text}</b>")
-
-if __name__ == "__main__":
-    bot.run_polling()
-```
-
-Run it with `python bot.py`. Never commit your bot token to GitHub.
 
 <details>
 <summary>More examples: FSM, inline mode, middleware, and webhook</summary>
