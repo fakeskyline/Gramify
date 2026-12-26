@@ -15,11 +15,9 @@ from gramify import (
     InlineKeyboardMarkup,
     KeyboardButton,
     LoggingMiddleware,
-    MemoryStorage,
     RemoveKeyboard,
     ReplyKeyboardMarkup,
     SecurityError,
-    TelegramError,
     ThrottlingMiddleware,
     TimingMiddleware,
     ValidationError,
@@ -168,7 +166,9 @@ def test_logger_redacts_and_quiet_changes_level(capsys):
 
 def test_middlewares_success_exception_throttle_and_timing(monkeypatch):
     event = SimpleNamespace(from_user=SimpleNamespace(id=7))
-    handler = lambda item, data: ("ok", item, data)
+    def handler(item, data):
+        return ("ok", item, data)
+
     assert BaseMiddleware()(handler, event, {})[0] == "ok"
 
     records = []
@@ -192,7 +192,9 @@ def test_middlewares_success_exception_throttle_and_timing(monkeypatch):
     monkeypatch.setattr("gramify.middleware.time.monotonic", lambda: next(times))
     throttle = ThrottlingMiddleware(rate=0.5, cleanup_every=2)
     calls = []
-    callback = lambda *_: calls.append("called") or True
+    def callback(*_):
+        calls.append("called")
+        return True
     assert throttle(callback, event, {}) is True
     assert throttle(callback, event, {}) is None
     assert throttle(callback, event, {}) is True
