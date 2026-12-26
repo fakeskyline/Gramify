@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.5.65] — 2026-12-26
+
+### Fixed
+
+- Wired the `@bot.conversation()` decorator into message dispatch so registered generator conversations actually start and resume during polling and webhook updates.
+- Added automatic `/cancel` handling for active conversations.
+- Preserve an explicitly empty `allowed_updates=[]` instead of replacing it with the registered handler types.
+- Bound file-like upload reads to the configured maximum plus one byte, preventing oversized streams from being read fully into memory before rejection.
+- Reject malformed Telegram API JSON payload shapes with a clear `TelegramError`.
+- Validate message and iterable chunk sizes to prevent non-terminating loops on zero or negative values.
+
+### Improved
+
+- Added regression tests for conversation dispatch and cancellation, update subscription semantics, bounded uploads, malformed API responses, and invalid chunk sizes.
+- Bumped package version to `1.5.65`.
+
 ## [1.5.64] — 2026-12-24
 
 ### Fixed
