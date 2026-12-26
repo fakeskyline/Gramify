@@ -27,6 +27,11 @@ jobs:
         run: python -m pytest -q --cov=gramify --cov-report=term-missing --cov-report=xml --cov-fail-under=80
       - name: Check example syntax
         run: python -m compileall -q examples benchmarks
+      - name: Run optional performance and memory diagnostics
+        if: matrix.python-version == '3.12'
+        run: |
+          python benchmarks/benchmark_fastpath.py
+          python benchmarks/benchmark_fsm_memory.py --chats 100000
       - name: Build wheel and source distribution
         run: python -m build
       - uses: actions/upload-artifact@v4
