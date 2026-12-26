@@ -238,6 +238,7 @@ result = bot.call("someNewMethod", required_parameter="value")
 ## Документация
 
 - [Примеры ботов](examples/README.md)
+- [Необязательные тесты производительности и памяти](benchmarks/README.md)
 - [Руководство по переходу с TeleBot](MIGRATION.md)
 - [Политика безопасности](SECURITY.md)
 - [Краткое руководство для начинающих (ABOUT.ru.md)](ABOUT.ru.md)
