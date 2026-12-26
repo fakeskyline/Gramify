@@ -230,12 +230,31 @@ distinct runtime model classes, and the generated `bot.pyi` provides
 endpoint signatures. Telegram validates method parameters and availability
 server-side.
 
+## Honest framework comparison
+
+| Area | Gramify | pyTelegramBotAPI (TeleBot) | aiogram |
+|---|---|---|---|
+| Programming model | Synchronous | Primarily synchronous; also offers async APIs | Asynchronous (asyncio) |
+| Required runtime dependencies | urllib3 | Check the installed release metadata | Check the installed release metadata |
+| Built-in FSM | Yes: memory, JSON file, SQLite | State and storage facilities; details vary by release | Yes: FSM with configurable storage |
+| Telegram API compatibility | Typed models, dynamic method calls, unknown Update fields preserved | Methods and types supplied by the installed release | Typed methods and models supplied by the installed release |
+| Best fit | Small synchronous bots and straightforward deployment | Developers already using the TeleBot API | Async applications and larger async bot systems |
+
+This is an orientation, not a benchmark or a claim that one framework is
+universally faster. Dependency counts and supported Bot API methods change
+between releases; compare the exact versions you plan to deploy. Gramify's
+dynamic call path is a forward-compatibility option, not a guarantee that
+Telegram accepts every new method or parameter.
+
 ## Documentation
 
 - [Full beginner's guide (ABOUT.md)](ABOUT.md)
 - [Русское руководство](ABOUT.ru.md) · [Український посібник](ABOUT.uk.md)
 - [Changelog](CHANGELOG.md) · [История изменений](CHANGELOG.ru.md) · [Історія змін](CHANGELOG.uk.md)
 - [Native extension](native/README.md)
+- [Examples directory](examples/README.md)
+- [TeleBot migration guide](MIGRATION.md)
+- [Security policy](SECURITY.md)
 - [Echo bot example](examples/echo_bot.py)
 
 ## License
