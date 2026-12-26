@@ -1,0 +1,61 @@
+name: Update Telegram Bot API badge
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "gramify/api.py"
+      - ".github/workflows/update-bot-api-badge.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-badge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Generate badge data from the supported API version
+        run: |
+          python - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          source = Path("gramify/api.py").read_text(encoding="utf-8")
+          match = re.search(
+              r'^SUPPORTED_BOT_API_VERSION\\s*=\\s*["\\']([^"\\']+)["\\']',
+              source,
+              re.MULTILINE,
+          )
+          if not match:
+              raise SystemExit("SUPPORTED_BOT_API_VERSION was not found in gramify/api.py")
+
+          version = match.group(1)
+          badge = {
+              "schemaVersion": 1,
+              "label": "Telegram Bot API",
+              "message": version,
+              "color": "26A5E4",
+          }
+
+          output = Path(".github/badges/bot-api-version.json")
+          output.parent.mkdir(parents=True, exist_ok=True)
+          output.write_text(json.dumps(badge, indent=2) + "\\n", encoding="utf-8")
+          print(f"Generated Telegram Bot API badge for version {version}")
+          PY
+
+      - name: Commit badge data when it changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/badges/bot-api-version.json
+          if git diff --cached --quiet; then
+            echo "Telegram Bot API badge is already up to date."
+          else
+            git commit -m "chore: update Telegram Bot API badge"
+            git push
+          fi
