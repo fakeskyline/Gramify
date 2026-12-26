@@ -108,8 +108,10 @@ class TelegramAPI:
         self._requests_session.mount("https://", adapter)
         self._active_backend = "requests"
 
-    def _requests_call(self, method, url, body=None, headers=None, fields=None):
-        kwargs = {"timeout": (self.connect_timeout, self.timeout)}
+    def _requests_call(self, method, url, body=None, headers=None, fields=None,
+                       request_timeout=None):
+        read_timeout = self.timeout if request_timeout is None else request_timeout
+        kwargs = {"timeout": (self.connect_timeout, read_timeout)}
         if fields is not None:
             data, files = {}, {}
             for key, value in fields.items():
@@ -119,36 +121,69 @@ class TelegramAPI:
             kwargs.update(data=body, headers=headers)
         return self._requests_session.request(method, url, **kwargs).content
 
-    def _request(self, method, url, body=None, headers=None, fields=None):
+    def _request(self, method, url, body=None, headers=None, fields=None,
+                 request_timeout=None):
         if self._active_backend == "requests":
             try:
-                return self._requests_call(method, url, body, headers, fields)
+                return self._requests_call(
+                    method, url, body, headers, fields, request_timeout
+                )
             except requests.RequestException as e:
                 raise TelegramError(f"HTTP error: {e}") from e
+
+        timeout_options = {}
+        if request_timeout is not None:
+            timeout_options["timeout"] = urllib3.Timeout(
+                connect=self.connect_timeout, read=request_timeout
+            )
         try:
             if fields is not None:
-                return self._http.request("POST", url, fields=fields).data
-            return self._http.request(method, url, body=body, headers=headers).data
+                return self._http.request(
+                    "POST", url, fields=fields, **timeout_options
+                ).data
+            return self._http.request(
+                method, url, body=body, headers=headers, **timeout_options
+            ).data
         except urllib3.exceptions.HTTPError as primary_error:
             if self._requested_backend != "auto" or requests is None:
                 raise TelegramError(f"HTTP error: {primary_error}") from primary_error
             log.warning("urllib3 failed; switching to requests: %s", primary_error)
             self._activate_requests()
             try:
-                return self._requests_call(method, url, body, headers, fields)
+                return self._requests_call(
+                    method, url, body, headers, fields, request_timeout
+                )
             except requests.RequestException as fallback_error:
                 raise TelegramError(f"HTTP fallback failed: {fallback_error}") from fallback_error
 
     def call(self, method, files=None, **params):
+        request_timeout = params.pop("request_timeout", None)
+        if request_timeout is not None and (
+            isinstance(request_timeout, bool)
+            or not isinstance(request_timeout, (int, float))
+            or not math.isfinite(request_timeout)
+            or request_timeout <= 0
+        ):
+            raise ValidationError(
+                "request_timeout must be a positive finite number"
+            )
+
         params = _serialize(params)
         url = f"{self.base_url}/{_camel(method)}"
         try:
             if files:
-                raw = self._request("POST", url, fields=self._build_multipart(files, params))
+                raw = self._request(
+                    "POST", url,
+                    fields=self._build_multipart(files, params),
+                    request_timeout=request_timeout,
+                )
             else:
                 body = json.dumps(params, ensure_ascii=False, separators=(",", ":")).encode()
-                raw = self._request("POST", url, body=body,
-                                    headers={"Content-Type": "application/json"})
+                raw = self._request(
+                    method="POST", url=url, body=body,
+                    headers={"Content-Type": "application/json"},
+                    request_timeout=request_timeout,
+                )
         except TelegramError:
             raise
         except Exception as e:
