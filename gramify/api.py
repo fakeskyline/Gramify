@@ -228,9 +228,17 @@ class TelegramAPI:
             payload = json.loads(raw)
         except (json.JSONDecodeError, UnicodeDecodeError, TypeError):
             raise TelegramError(f"Invalid JSON from Telegram: {raw[:200]!r}")
+        if not isinstance(payload, dict):
+            raise TelegramError(
+                "Invalid JSON from Telegram: expected an object response"
+            )
         if not payload.get("ok"):
             raise TelegramError(payload.get("description", "Unknown error"),
                                 payload.get("error_code"), payload)
+        if "result" not in payload:
+            raise TelegramError(
+                "Invalid JSON from Telegram: missing result field", response=payload
+            )
         return payload["result"]
 
     @staticmethod
@@ -247,7 +255,9 @@ class TelegramAPI:
                 fields[k] = str(v)
         for k, v in files.items():
             if hasattr(v, "read"):
-                data = v.read()
+                # Read at most one byte beyond the upload limit so an
+                # oversized stream cannot allocate unbounded memory.
+                data = v.read(MAX_UPLOAD_BYTES + 1)
                 if isinstance(data, str):
                     data = data.encode()
                 if len(data) > MAX_UPLOAD_BYTES:
