@@ -5,7 +5,7 @@ Synchronous Python. No aiohttp or httpx.
 
 [![CI](https://github.com/fakeskyline/gramify/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fakeskyline/gramify/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag&cacheSeconds=300)](https://github.com/fakeskyline/gramify/releases/latest)
-![Python](https://img.shields.io/badge/CI_Python-3.10%20%7C%203.12%20%7C%203.13-blue)
+![Python](https://img.shields.io/badge/CI_Python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/gramify)](https://pypi.org/project/gramify/)
 [![Glory to Ukraine](https://img.shields.io/badge/Glory%20to%20Ukraine-%F0%9F%87%BA%F0%9F%87%A6-0057B7?style=flat)](https://en.wikipedia.org/wiki/Ukraine)
