@@ -240,39 +240,91 @@ class Bot:
             })
         ))
 
-    def send_ephemeral_message(self, chat_id, text,
+    def send_ephemeral_message(self, chat_id=None, text=None,
                                receiver_user_id=None,
                                callback_query_id=None,
+                               replace_callback_query_message=None,
                                **kwargs):
-        """Send a message visible only to one user in a group.
+        """Send an ephemeral text message through Bot API's sendMessage.
 
-        Limitations (Bot API 10.3):
-          - Only groups and supergroups (negative chat_id).
-          - Exactly one of receiver_user_id or callback_query_id is
-            required, unless the bot is a chat admin.
-          - Delivery is not guaranteed if the user is offline.
-          - A reply is only accepted within 15 seconds.
+        A receiver_user_id targets a member of a group or supergroup and
+        therefore requires a negative numeric chat_id (or a chat username).
+        A callback_query_id without receiver_user_id creates an ephemeral
+        callback reply; in that mode chat_id is optional and is omitted.
+        Telegram still requires answer_callback_query() for the callback.
         """
-        if chat_id >= 0:
-            raise ValidationError(
-                "send_ephemeral_message only works in groups and "
-                "supergroups (chat_id must be negative)"
-            )
-        validate_text(text)
         if receiver_user_id is None and callback_query_id is None:
             raise ValidationError(
                 "receiver_user_id or callback_query_id required"
             )
-        params = self._defaults({
-            "chat_id": chat_id,
+
+        if receiver_user_id is not None:
+            if chat_id is None:
+                raise ValidationError(
+                    "chat_id is required when receiver_user_id is specified"
+                )
+            if isinstance(chat_id, int) and (
+                isinstance(chat_id, bool) or chat_id >= 0
+            ):
+                raise ValidationError(
+                    "receiver_user_id ephemeral messages require a group "
+                    "or supergroup chat_id"
+                )
+            if not isinstance(chat_id, (int, str)) or (
+                isinstance(chat_id, str) and not chat_id.strip()
+            ):
+                raise ValidationError("chat_id must be an integer or non-empty username")
+            if isinstance(receiver_user_id, bool):
+                raise ValidationError("receiver_user_id must be a positive integer")
+            try:
+                receiver_user_id = int(receiver_user_id)
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ValidationError(
+                    "receiver_user_id must be a positive integer"
+                ) from exc
+            if receiver_user_id <= 0:
+                raise ValidationError("receiver_user_id must be a positive integer")
+
+        if callback_query_id is not None and (
+            not isinstance(callback_query_id, str) or not callback_query_id
+        ):
+            raise ValidationError("callback_query_id must be a non-empty string")
+        if replace_callback_query_message is not None:
+            if not isinstance(replace_callback_query_message, bool):
+                raise ValidationError(
+                    "replace_callback_query_message must be a boolean"
+                )
+            if callback_query_id is None:
+                raise ValidationError(
+                    "replace_callback_query_message requires callback_query_id"
+                )
+        if "ephemeral_message_parameters" in kwargs:
+            raise ValidationError(
+                "Use receiver_user_id and callback_query_id instead of "
+                "passing ephemeral_message_parameters directly"
+            )
+
+        validate_text(text)
+        ephemeral_parameters = {}
+        if receiver_user_id is not None:
+            ephemeral_parameters["receiver_user_id"] = receiver_user_id
+        if callback_query_id is not None:
+            ephemeral_parameters["callback_query_id"] = callback_query_id
+        if replace_callback_query_message is not None:
+            ephemeral_parameters["replace_callback_query_message"] = (
+                replace_callback_query_message
+            )
+
+        params = {
             "text": text,
             **kwargs,
-        })
+            "ephemeral_message_parameters": ephemeral_parameters,
+        }
+        # Telegram ignores chat_id when receiver_user_id is omitted.
         if receiver_user_id is not None:
-            params["receiver_user_id"] = int(receiver_user_id)
-        if callback_query_id is not None:
-            params["callback_query_id"] = callback_query_id
-        res = self.api.call("send_ephemeral_message", **params)
+            params["chat_id"] = chat_id
+
+        res = self.api.call("send_message", **self._defaults(params))
         return Message.from_dict(res) if isinstance(res, dict) else res
 
     def send_rich_message(self, chat_id, blocks, **kwargs):
@@ -408,6 +460,14 @@ class Bot:
     def refresh_me(self):
         """Fetch fresh bot information and replace the cached identity."""
         return self.get_me(force=True)
+
+    def close_api(self, request_timeout=None):
+        """Call Telegram's close method without closing Gramify's local resources."""
+        params = (
+            {"request_timeout": request_timeout}
+            if request_timeout is not None else {}
+        )
+        return self.api.call("close", **params)
 
     def get_updates(self, timeout=0, allowed_updates=None):
         return self.api.call(
