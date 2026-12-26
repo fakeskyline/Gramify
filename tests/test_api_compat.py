@@ -304,3 +304,149 @@ def test_public_model_exports_match_runtime_registry_and_stubs():
     assert "skip_delete_webhook: bool" in bot_stub
     assert 'type: str = "regular"' in bot_stub
     assert "correct_option_id: Optional[int] = None" in bot_stub
+
+
+
+def test_guest_message_update_is_parsed_as_message():
+    from gramify import Message
+
+    update = Update.from_dict({
+        "update_id": 8,
+        "guest_message": {
+            "message_id": 19,
+            "date": 1,
+            "chat": {"id": -1001, "type": "supergroup"},
+            "guest_query_id": "guest-query",
+            "text": "hello",
+        },
+    })
+
+    assert isinstance(update.guest_message, Message)
+    assert update.guest_message.guest_query_id == "guest-query"
+    assert update.guest_message.text == "hello"
+
+
+def test_message_content_type_includes_bot_api_10_5_service_events():
+    from gramify import Message
+
+    for field_name in (
+        "community_chat_added",
+        "community_chat_joined",
+        "community_chat_removed",
+        "managed_bot_created",
+        "suggested_post_approved",
+        "ton_wallet_transfer",
+    ):
+        message = Message.from_dict({
+            "message_id": 1,
+            "date": 1,
+            "chat": {"id": -1001, "type": "supergroup"},
+            field_name: {},
+        })
+        assert message.content_type == field_name
+
+
+def test_send_ephemeral_message_uses_send_message_parameters():
+    bot = Bot.__new__(Bot)
+    bot.api = FakeAPI()
+    bot.parse_mode = None
+    bot.disable_web_page_preview = None
+    response = {
+        "message_id": 1,
+        "date": 1,
+        "chat": {"id": -1001, "type": "supergroup"},
+        "text": "Secret",
+    }
+    bot.api.call = lambda method, **params: (
+        bot.api.calls.append((method, params)) or response
+    )
+
+    message = bot.send_ephemeral_message(
+        -1001,
+        "Secret",
+        receiver_user_id="42",
+        callback_query_id="callback-1",
+        replace_callback_query_message=True,
+    )
+
+    assert message.text == "Secret"
+    assert bot.api.calls == [(
+        "send_message",
+        {
+            "text": "Secret",
+            "ephemeral_message_parameters": {
+                "receiver_user_id": 42,
+                "callback_query_id": "callback-1",
+                "replace_callback_query_message": True,
+            },
+            "chat_id": -1001,
+        },
+    )]
+
+
+def test_send_ephemeral_callback_reply_does_not_require_chat_id():
+    bot = Bot.__new__(Bot)
+    bot.api = FakeAPI()
+    bot.parse_mode = None
+    bot.disable_web_page_preview = None
+    response = {
+        "message_id": 0,
+        "date": 1,
+        "chat": {"id": 9, "type": "private"},
+        "text": "Private callback reply",
+    }
+    bot.api.call = lambda method, **params: (
+        bot.api.calls.append((method, params)) or response
+    )
+
+    bot.send_ephemeral_message(
+        text="Private callback reply",
+        callback_query_id="callback-2",
+    )
+
+    assert bot.api.calls == [(
+        "send_message",
+        {
+            "text": "Private callback reply",
+            "ephemeral_message_parameters": {
+                "callback_query_id": "callback-2",
+            },
+        },
+    )]
+
+
+def test_close_api_is_separate_from_local_cleanup():
+    bot = Bot.__new__(Bot)
+    bot.api = FakeAPI()
+
+    assert bot.close_api() == {"ok": True}
+    assert bot.api.calls == [("close", {})]
+
+
+def test_request_timeout_is_not_sent_as_telegram_parameter():
+    import json
+    from gramify.api import TelegramAPI
+
+    api = TelegramAPI.__new__(TelegramAPI)
+    api.base_url = "https://api.telegram.org/bot123:token"
+    calls = []
+
+    def fake_request(method, url, body=None, headers=None, fields=None,
+                     request_timeout=None):
+        calls.append({
+            "method": method,
+            "url": url,
+            "body": json.loads(body.decode()) if body is not None else None,
+            "request_timeout": request_timeout,
+        })
+        return b'{"ok":true,"result":true}'
+
+    api._request = fake_request
+
+    assert api.call("get_me", request_timeout=7.5) is True
+    assert calls == [{
+        "method": "POST",
+        "url": "https://api.telegram.org/bot123:token/getMe",
+        "body": {},
+        "request_timeout": 7.5,
+    }]
