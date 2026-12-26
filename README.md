@@ -1,36 +1,79 @@
 <h1 align="center">Gramify</h1>
 
-<p align="left">
+<p align="center">
   <a href="https://github.com/fakeskyline/gramify/releases/latest"><img src="https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag&style=flat-square&color=8B5CF6" alt="Latest release"></a>
   <a href="https://github.com/fakeskyline/gramify/stargazers"><img src="https://img.shields.io/github/stars/fakeskyline/gramify?style=flat-square&color=E3A008" alt="GitHub stars"></a>
   <a href="https://pypi.org/project/gramify/"><img src="https://img.shields.io/pypi/v/gramify?style=flat-square&color=F0A23A" alt="PyPI version"></a>
   <br>
   <img src="https://img.shields.io/badge/Python-3.9%20%E2%80%93%203.13-3776AB?style=flat-square" alt="Python 3.9–3.13">
   <a href="https://github.com/fakeskyline/gramify/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fakeskyline/gramify/ci.yml?branch=main&style=flat-square&label=build" alt="Build status"></a>
-  <br>
   <a href="https://core.telegram.org/bots/api"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffakeskyline%2FGramify%2Fmain%2F.github%2Fbadges%2Fbot-api-version.json&style=flat-square" alt="Supported Telegram Bot API version"></a>
+  <br>
   <img src="https://img.shields.io/badge/status-stable-2DA44E?style=flat-square" alt="Stable release">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2DA44E?style=flat-square" alt="MIT License"></a>
+  <a href="https://github.com/fakeskyline/gramify/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-2DA44E?style=flat-square" alt="MIT License"></a>
   <a href="https://fakeskyline.github.io/GramifyWeb"><img src="https://img.shields.io/badge/Gramify-Site-6C5CE7?style=flat-square" alt="Gramify Site"></a>
 </p>
 
-**Gramify** is a lightweight, synchronous Python framework for building Telegram bots with the official Telegram Bot API.
+**Gramify** is a lightweight, synchronous Python framework for building Telegram bots with the official Telegram Bot API. It is designed for developers who prefer a straightforward Python workflow without needing an asynchronous HTTP stack.
 
-It uses `urllib3` and a keep-alive connection pool by default, keeping the required runtime dependencies minimal. If needed, you can enable the optional `Requests` transport fallback.
+Gramify uses **urllib3** with a keep-alive connection pool as its default transport, keeping the required runtime dependencies minimal. An optional **Requests** fallback is available for projects that need an alternative HTTP transport. The framework includes bot handlers, typed Telegram models, FSM storage, middleware, filters, inline mode, long polling, and webhook support.
 
-- **Synchronous API** — straightforward bot handlers and debugging.
-- **Lightweight runtime** — `urllib3` is the only required runtime dependency.
-- **Flexible bot development** — typed Telegram models, handler routing, FSM, middleware and more.
-- **No async HTTP stack required** — no `aiohttp` or `httpx`.
+### Why choose Gramify?
 
-Supports **Python 3.9–3.13**. Install the latest stable release with `pip install gramify`.
+- **Synchronous by design** — write bot handlers using familiar, straightforward Python.
+- **Lightweight dependencies** — urllib3 is the only required runtime dependency; Requests is optional.
+- **Flexible bot architecture** — use handler routing, filters, middleware, conversations, and finite-state machines.
+- **Practical storage options** — choose in-memory, JSON-file, or SQLite-backed FSM storage.
+- **Telegram Bot API compatibility** — supports Bot API versions **6.0–10.5**, with dynamic method calls for additional flexibility.
+- **Python compatibility** — supports Python **3.9–3.13**.
 
-**Documentation:**
+### Installation
 
-- 🇬🇧 [English documentation](README.md)
-- 🇷🇺 [Русская документация](README.ru.md)
-- 🇺🇦 [Українська документація](README.uk.md)
+Install the latest stable release from PyPI:
 
+```bash
+python -m pip install --upgrade gramify
+```
+
+To include the optional Requests transport:
+
+```bash
+python -m pip install "gramify[requests]"
+```
+
+### Quick start
+
+```python
+from gramify import Bot
+
+bot = Bot("YOUR_BOT_TOKEN", parse_mode="HTML")
+
+@bot.message_handler(commands=["start"])
+def start(message):
+    bot.send_message(
+        message.chat.id,
+        f"Hello, <b>{message.from_user.first_name}</b>!"
+    )
+
+@bot.message_handler(content_types=["text"])
+def echo(message):
+    bot.send_message(message.chat.id, message.text)
+
+if __name__ == "__main__":
+    bot.run_polling()
+```
+
+Run the example with `python bot.py`. Keep your bot token private and never commit it to source control.
+
+### Documentation
+
+Read the [Gramify documentation and beginner's guide](https://github.com/fakeskyline/Gramify/blob/main/ABOUT.md), or choose your language:
+
+- 🇬🇧 [English documentation](https://github.com/fakeskyline/Gramify/blob/main/ABOUT.md)
+- 🇷🇺 [Документация на русском](https://github.com/fakeskyline/Gramify/blob/main/ABOUT.ru.md)
+- 🇺🇦 [Документація українською](https://github.com/fakeskyline/Gramify/blob/main/ABOUT.uk.md)
+
+More resources: [Examples](https://github.com/fakeskyline/Gramify/tree/main/examples) · [Changelog](https://github.com/fakeskyline/Gramify/blob/main/CHANGELOG.md) · [Migration guide](https://github.com/fakeskyline/Gramify/blob/main/MIGRATION.md) · [Issue tracker](https://github.com/fakeskyline/Gramify/issues)
 
 ## Why gramify?
 
