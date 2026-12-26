@@ -5,7 +5,7 @@ JSON, and Telegram bots from scratch, and explains every design decision
 inside `gramify`. Read it end-to-end once — you will understand not just
 this library, but how any Telegram bot framework works under the hood.
 
-Current version: **1.5.65**
+Current version: **1.5.66**
 
 ---
 
@@ -1369,7 +1369,7 @@ disappears and the final message appears as a new message in the chat.
 
 ## 18. Installation, transports, and releases
 
-Gramify **1.5.65** is prepared for release; PyPI publication is pending. Install the latest stable version with:
+Gramify **1.5.66** is prepared for release; PyPI publication is pending. Install the latest stable version with:
 
 ```bash
 python -m pip install --upgrade gramify
@@ -1378,7 +1378,7 @@ python -m pip install --upgrade gramify
 To install a specific version:
 
 ```bash
-python -m pip install "gramify==1.5.65"
+python -m pip install "gramify==1.5.66"
 ```
 
 For the optional Requests transport:
