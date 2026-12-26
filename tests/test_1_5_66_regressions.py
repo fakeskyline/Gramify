@@ -112,3 +112,46 @@ def test_webhook_rejects_invalid_configuration(kwargs):
 
     with pytest.raises(ValueError):
         WebhookServer(DummyBot(), **kwargs)
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"timeout": -1},
+    {"timeout": True},
+    {"interval": -0.1},
+    {"interval": float("inf")},
+    {"workers": 0},
+    {"workers": True},
+    {"allowed_updates": "message"},
+    {"allowed_updates": ["message", 123]},
+])
+def test_polling_rejects_invalid_configuration(kwargs):
+    from gramify import Bot
+
+    bot = Bot.__new__(Bot)
+    with pytest.raises(ValidationError):
+        bot.polling(**kwargs)
+
+
+def test_send_poll_rejects_non_integer_correct_option_and_invalid_quiz_flags():
+    from gramify import Bot
+
+    bot = Bot.__new__(Bot)
+    with pytest.raises(ValidationError, match="must be an integer"):
+        bot.send_poll(
+            1, "Question", ["Yes", "No"], type="quiz",
+            correct_option_id=1.5,
+        )
+    with pytest.raises(ValidationError, match="must be an integer"):
+        bot.send_poll(
+            1, "Question", ["Yes", "No"], type="quiz",
+            correct_option_id=True,
+        )
+    with pytest.raises(ValidationError, match="cannot allow multiple"):
+        bot.send_poll(
+            1, "Question", ["Yes", "No"], type="quiz",
+            allows_multiple_answers=True,
+        )
+    with pytest.raises(ValidationError, match="only valid for quiz"):
+        bot.send_poll(
+            1, "Question", ["Yes", "No"], explanation="Details",
+        )
