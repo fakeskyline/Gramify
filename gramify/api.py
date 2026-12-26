@@ -1,4 +1,5 @@
 import json
+import math
 import socket
 
 SUPPORTED_BOT_API_VERSION = "10.5"
@@ -51,6 +52,17 @@ class TelegramAPI:
             raise SecurityError("Token has invalid format")
         if http_backend not in ("auto", "urllib3", "requests"):
             raise ValidationError("http_backend must be auto, urllib3, or requests")
+        if (not isinstance(pool_size, int) or isinstance(pool_size, bool)
+                or pool_size < 1):
+            raise ValidationError("pool_size must be a positive integer")
+        for name, value in (("timeout", timeout),
+                            ("connect_timeout", connect_timeout)):
+            if (isinstance(value, bool) or not isinstance(value, (int, float))
+                    or not math.isfinite(value) or value <= 0):
+                raise ValidationError(f"{name} must be a positive finite number")
+        if (not isinstance(retries, int) or isinstance(retries, bool)
+                or retries < 0):
+            raise ValidationError("retries must be a non-negative integer")
 
         self.token = token
         self.base_url = f"https://api.telegram.org/bot{token}"
@@ -167,6 +179,11 @@ class TelegramAPI:
             )
 
     def stream_file(self, file_path, chunk_size=64 * 1024):
+        if (not isinstance(chunk_size, int) or isinstance(chunk_size, bool)
+                or chunk_size <= 0):
+            raise ValidationError("chunk_size must be a positive integer")
+        if not isinstance(file_path, str) or not file_path:
+            raise ValidationError("file_path must be a non-empty string")
         url = f"{self.file_url}/{file_path}"
         if self._active_backend == "requests":
             try:
@@ -227,7 +244,10 @@ class TelegramAPI:
         try:
             payload = json.loads(raw)
         except (json.JSONDecodeError, UnicodeDecodeError, TypeError):
-            raise TelegramError(f"Invalid JSON from Telegram: {raw[:200]!r}")
+            # repr() also handles None and other non-sliceable invalid inputs.
+            raise TelegramError(
+                f"Invalid JSON from Telegram: {repr(raw)[:200]}"
+            )
         if not isinstance(payload, dict):
             raise TelegramError(
                 "Invalid JSON from Telegram: expected an object response"
