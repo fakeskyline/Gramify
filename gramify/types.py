@@ -3,6 +3,28 @@
 from dataclasses import dataclass, field
 from typing import Optional
 
+from .objects import (
+    BotSubscriptionUpdated,
+    BusinessConnection,
+    BusinessMessagesDeleted,
+    ChatBoostRemoved,
+    ChatBoostUpdated,
+    ChatJoinRequest,
+    ChatMemberUpdated,
+    ChosenInlineResult,
+    ManagedBotUpdated,
+    MessageGenerationStopped,
+    MessageReactionCountUpdated,
+    MessageReactionUpdated,
+    PaidMediaPurchased,
+    Poll,
+    PollAnswer,
+    PreCheckoutQuery,
+    SharedWidgetQuery,
+    ShippingQuery,
+    WidgetQuery,
+)
+
 
 @dataclass
 class User:
@@ -73,6 +95,17 @@ _CONTENT_TYPES = (
     "forum_topic_reopened", "gift", "unique_gift", "gift_upgrade",
     "gift_purchased", "giveaway", "giveaway_winners", "boost_added",
     "message_auto_delete_timer_changed", "passport_data",
+    "chat_owner_left", "chat_owner_changed", "refunded_payment",
+    "connected_website", "story", "gift_upgrade_sent",
+    "chat_background_set", "checklist_tasks_done", "checklist_tasks_added",
+    "community_chat_added", "community_chat_joined", "community_chat_removed",
+    "direct_message_price_changed", "general_forum_topic_hidden",
+    "general_forum_topic_unhidden", "giveaway_created", "giveaway_completed",
+    "managed_bot_created", "paid_message_price_changed", "paid_messages_waived",
+    "poll_option_added", "poll_option_deleted", "suggested_post_approved",
+    "suggested_post_approval_failed", "suggested_post_declined",
+    "suggested_post_paid", "suggested_post_refunded", "ton_wallet_transfer",
+    "migrate_to_chat_id", "migrate_from_chat_id",
 )
 
 
@@ -245,13 +278,31 @@ class Update:
     edited_message: Optional[Message] = None
     channel_post: Optional[Message] = None
     edited_channel_post: Optional[Message] = None
-    callback_query: Optional[CallbackQuery] = None
+    business_connection: Optional[BusinessConnection] = None
+    business_message: Optional[Message] = None
+    edited_business_message: Optional[Message] = None
+    deleted_business_messages: Optional[BusinessMessagesDeleted] = None
+    guest_message: Optional[Message] = None
+    message_reaction: Optional[MessageReactionUpdated] = None
+    message_reaction_count: Optional[MessageReactionCountUpdated] = None
     inline_query: Optional[InlineQuery] = None
-    chosen_inline_result: Optional[dict] = None
-    shipping_query: Optional[dict] = None
-    pre_checkout_query: Optional[dict] = None
-    poll: Optional[dict] = None
-    guest_message: Optional[dict] = None
+    chosen_inline_result: Optional[ChosenInlineResult] = None
+    callback_query: Optional[CallbackQuery] = None
+    widget_query: Optional[WidgetQuery] = None
+    shared_widget_query: Optional[SharedWidgetQuery] = None
+    shipping_query: Optional[ShippingQuery] = None
+    pre_checkout_query: Optional[PreCheckoutQuery] = None
+    purchased_paid_media: Optional[PaidMediaPurchased] = None
+    poll: Optional[Poll] = None
+    poll_answer: Optional[PollAnswer] = None
+    my_chat_member: Optional[ChatMemberUpdated] = None
+    chat_member: Optional[ChatMemberUpdated] = None
+    chat_join_request: Optional[ChatJoinRequest] = None
+    chat_boost: Optional[ChatBoostUpdated] = None
+    removed_chat_boost: Optional[ChatBoostRemoved] = None
+    managed_bot: Optional[ManagedBotUpdated] = None
+    subscription: Optional[BotSubscriptionUpdated] = None
+    stopped_message_generation: Optional[MessageGenerationStopped] = None
     raw: dict = field(default_factory=dict)
 
     @property
@@ -400,7 +451,6 @@ _UPDATE_MODEL_NAMES = {
     "pre_checkout_query": "PreCheckoutQuery",
     "chosen_inline_result": "ChosenInlineResult",
     "poll": "Poll",
-    "guest_message": "GuestMessage",
 }
 
 
@@ -411,7 +461,7 @@ def _typed_update_from_dict(cls, data):
             continue
         if key in ("message", "edited_message", "channel_post",
                    "edited_channel_post", "business_message",
-                   "edited_business_message"):
+                   "edited_business_message", "guest_message"):
             model = Message.from_dict(value)
         elif key == "callback_query":
             model = CallbackQuery.from_dict(value)
