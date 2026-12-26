@@ -2,6 +2,7 @@
 
 import inspect
 import io
+import math
 import os
 import threading
 import time
@@ -514,7 +515,19 @@ class Bot:
                     "Poll explanation must not exceed 200 characters"
                 )
 
+        if type not in ("regular", "quiz"):
+            raise ValidationError("Poll type must be 'regular' or 'quiz'")
+        if type == "quiz" and allows_multiple_answers:
+            raise ValidationError("Quiz polls cannot allow multiple answers")
+        if explanation is not None and type != "quiz":
+            raise ValidationError("explanation is only valid for quiz polls")
+
         if correct_option_id is not None:
+            if isinstance(correct_option_id, bool) or (
+                isinstance(correct_option_id, float)
+                and not correct_option_id.is_integer()
+            ):
+                raise ValidationError("correct_option_id must be an integer")
             try:
                 correct_option_id = int(correct_option_id)
             except (TypeError, ValueError) as error:
@@ -585,6 +598,20 @@ class Bot:
     def polling(self, timeout=30, non_stop=True, interval=0.0,
                 allowed_updates=None, drop_pending_updates=False,
                 skip_delete_webhook=False, workers=1, dedup=True):
+        if (not isinstance(timeout, int) or isinstance(timeout, bool)
+                or timeout < 0):
+            raise ValidationError("timeout must be a non-negative integer")
+        if (isinstance(interval, bool) or not isinstance(interval, (int, float))
+                or not math.isfinite(interval) or interval < 0):
+            raise ValidationError("interval must be a finite non-negative number")
+        if (not isinstance(workers, int) or isinstance(workers, bool)
+                or workers < 1):
+            raise ValidationError("workers must be a positive integer")
+        if allowed_updates is not None and (
+            not isinstance(allowed_updates, (list, tuple))
+            or any(not isinstance(item, str) for item in allowed_updates)
+        ):
+            raise ValidationError("allowed_updates must be a list or tuple of strings")
         self._running = True
 
         if not skip_delete_webhook:
