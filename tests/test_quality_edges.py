@@ -287,3 +287,20 @@ def test_api_call_json_multipart_and_requests_field_split():
     _, _, kwargs = session.calls[-1]
     assert kwargs["data"] == {"caption": "hello"}
     assert kwargs["files"] == {"photo": ("photo.bin", b"data")}
+
+def test_fastpath_import_falls_back_when_native_extension_is_missing(monkeypatch):
+    import builtins
+    import importlib
+    import gramify._fastpath as fastpath
+
+    original_import = builtins.__import__
+
+    def without_native(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == "_native" and level == 1:
+            raise ImportError("native extension unavailable")
+        return original_import(name, globals, locals, fromlist, level)
+
+    monkeypatch.setattr(builtins, "__import__", without_native)
+    importlib.reload(fastpath)
+    assert fastpath._native_camel_case is None
+    assert fastpath.camel_case("send_message") == "sendMessage"
