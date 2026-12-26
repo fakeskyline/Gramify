@@ -253,6 +253,7 @@ Telegram accepts every new method or parameter.
 - [Changelog](CHANGELOG.md) · [История изменений](CHANGELOG.ru.md) · [Історія змін](CHANGELOG.uk.md)
 - [Native extension](native/README.md)
 - [Examples directory](examples/README.md)
+- [Optional performance and memory benchmarks](benchmarks/README.md)
 - [TeleBot migration guide](MIGRATION.md)
 - [Security policy](SECURITY.md)
 - [Echo bot example](examples/echo_bot.py)
