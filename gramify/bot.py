@@ -263,25 +263,48 @@ class Bot:
                 raise ValidationError(
                     "chat_id is required when receiver_user_id is specified"
                 )
-            if isinstance(chat_id, int) and (
-                isinstance(chat_id, bool) or chat_id >= 0
-            ):
+            if isinstance(chat_id, bool):
                 raise ValidationError(
                     "receiver_user_id ephemeral messages require a group "
                     "or supergroup chat_id"
                 )
-            if not isinstance(chat_id, (int, str)) or (
-                isinstance(chat_id, str) and not chat_id.strip()
-            ):
-                raise ValidationError("chat_id must be an integer or non-empty username")
+            if isinstance(chat_id, int):
+                if chat_id >= 0:
+                    raise ValidationError(
+                        "receiver_user_id ephemeral messages require a group "
+                        "or supergroup chat_id"
+                    )
+            elif isinstance(chat_id, str):
+                chat_value = chat_id.strip()
+                if not chat_value:
+                    raise ValidationError("chat_id must be a group identifier or @username")
+                if chat_value.startswith("@"):
+                    if len(chat_value) == 1:
+                        raise ValidationError("chat_id must be a group identifier or @username")
+                else:
+                    try:
+                        numeric_chat_id = int(chat_value)
+                    except ValueError as exc:
+                        raise ValidationError(
+                            "chat_id must be a negative group identifier or @username"
+                        ) from exc
+                    if numeric_chat_id >= 0:
+                        raise ValidationError(
+                            "receiver_user_id ephemeral messages require a group "
+                            "or supergroup chat_id"
+                        )
+                chat_id = chat_value
+            else:
+                raise ValidationError("chat_id must be a group identifier or @username")
+
             if isinstance(receiver_user_id, bool):
                 raise ValidationError("receiver_user_id must be a positive integer")
-            try:
+            if isinstance(receiver_user_id, int):
+                pass
+            elif isinstance(receiver_user_id, str) and receiver_user_id.isdecimal():
                 receiver_user_id = int(receiver_user_id)
-            except (TypeError, ValueError, OverflowError) as exc:
-                raise ValidationError(
-                    "receiver_user_id must be a positive integer"
-                ) from exc
+            else:
+                raise ValidationError("receiver_user_id must be a positive integer")
             if receiver_user_id <= 0:
                 raise ValidationError("receiver_user_id must be a positive integer")
 
