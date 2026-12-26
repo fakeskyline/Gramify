@@ -12,6 +12,7 @@ from .api import TelegramAPI
 from .exceptions import TelegramError, SecurityError, ValidationError
 from .filters import _ensure as _ensure_filter, build_named
 from .fsm import FSMContext, MemoryStorage
+from .conversation import ConversationManager
 from .logger import get_logger
 from .security import safe_path, check_size, validate_text
 from .types import Message, Update
@@ -110,6 +111,7 @@ class Bot:
         self.file_base_dir = file_base_dir
         self._handlers = []
         self._middlewares = []
+        self._conversation_manager = ConversationManager(self)
         self._offset = None
         self._running = False
         self._me = None
@@ -177,9 +179,7 @@ class Bot:
             f = cf if f is None else (f & cf)
 
         def deco(func):
-            if not hasattr(self, "_conversations"):
-                self._conversations = []
-            self._conversations.append((f, timeout, func))
+            self._conversation_manager.add_entry(f, timeout, func)
             return func
         return deco
 
@@ -594,8 +594,11 @@ class Bot:
                 log.warning("delete_webhook: %s", e)
 
         if allowed_updates is None:
-            allowed_updates = (self._allowed_updates_override
-                               or self._collect_allowed_updates())
+            allowed_updates = (
+                self._allowed_updates_override
+                if self._allowed_updates_override is not None
+                else self._collect_allowed_updates()
+            )
 
         if workers > 1:
             self._executor = ThreadPoolExecutor(max_workers=workers)
@@ -682,6 +685,27 @@ class Bot:
             obj = getattr(update, kind, None)
             if obj is None:
                 continue
+
+            if kind == "message" and self._conversation_manager.has_entries:
+                handled = False
+                if self._conversation_manager.has_active(obj):
+                    text = getattr(obj, "text", None) or ""
+                    command = text.split(maxsplit=1)[0].split("@", 1)[0] if text else ""
+                    if command == "/cancel":
+                        handled = self._conversation_manager.cancel(
+                            obj, message="Cancelled."
+                        )
+                    else:
+                        handled = self._conversation_manager.resume(obj)
+                else:
+                    for entry in self._conversation_manager.entries():
+                        if entry.entry_filter is None or entry.entry_filter(obj):
+                            self._conversation_manager.start(obj, entry)
+                            handled = True
+                            break
+                if handled:
+                    continue
+
             for h in self._handlers:
                 if h.kind != kind:
                     continue
