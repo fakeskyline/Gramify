@@ -26,7 +26,7 @@ jobs:
       - name: Run tests with coverage
         run: python -m pytest -q --cov=gramify --cov-report=term-missing --cov-report=xml
       - name: Check example syntax
-        run: python -m compileall -q examples
+        run: python -m compileall -q examples benchmarks
       - name: Build wheel and source distribution
         run: python -m build
       - uses: actions/upload-artifact@v4
