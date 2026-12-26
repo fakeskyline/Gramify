@@ -1,3 +1,22 @@
+## [1.5.66] — 2026-12-26
+
+### Fixed
+
+- Escaped literal backslashes in MarkdownV2 text, preventing user-supplied paths and similar text from breaking Telegram formatting.
+- Made the Command filter safely reject a message containing only its prefix, and corrected handling of multi-character command prefixes.
+- Added validation for command names, callback-data prefixes, regular-expression inputs, and empty inline-query text filters.
+- Validated throttling rates and cleanup intervals, preventing invalid settings such as cleanup_every=0 from crashing handler dispatch.
+- Validated HTTP pool size, connection/read timeouts, retry counts, and streamed file chunk sizes before starting transport operations.
+- Made malformed non-sliceable API response values produce a TelegramError instead of triggering a secondary slicing exception.
+- Added validation for webhook paths, ports, payload limits, and secret-token types.
+
+### Improved
+
+- Added regression tests for the newly covered edge cases.
+- Updated the dedicated PyPI README with the current flat badges, expanded project overview, installation examples, and documentation links. The publish workflow now has an up-to-date description source.
+- Migrated package license metadata to the SPDX string format and declared the license file.
+- Updated runtime and package metadata to version 1.5.66.
+
 # Changelog
 
 ## [1.5.65] — 2026-12-26
