@@ -1,0 +1,70 @@
+name: Update PyPI version badge
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Publish to PyPI"]
+    types: [completed]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-pypi-version-badge
+  cancel-in-progress: false
+
+jobs:
+  update-badge:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Fetch the current version from PyPI
+        run: |
+          python - <<'PY'
+          import json
+          import urllib.request
+          from pathlib import Path
+
+          url = "https://pypi.org/pypi/gramify/json"
+          request = urllib.request.Request(
+              url,
+              headers={"Accept": "application/json", "User-Agent": "Gramify-PyPI-Badge-Updater"},
+          )
+          with urllib.request.urlopen(request, timeout=30) as response:
+              package = json.load(response)
+
+          version = package["info"]["version"]
+          if not version:
+              raise SystemExit("PyPI returned an empty package version")
+
+          badge = {
+              "schemaVersion": 1,
+              "label": "pypi",
+              "message": version,
+              "color": "F0A23A",
+          }
+
+          output = Path(".github/badges/pypi-version.json")
+          output.parent.mkdir(parents=True, exist_ok=True)
+          output.write_text(json.dumps(badge, indent=2) + "\\n", encoding="utf-8")
+          print(f"PyPI currently publishes Gramify {version}")
+          PY
+
+      - name: Commit badge data only when it changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/badges/pypi-version.json
+          if git diff --cached --quiet; then
+            echo "PyPI version badge is already up to date."
+          else
+            git commit -m "chore: update PyPI version badge"
+            git push
+          fi
