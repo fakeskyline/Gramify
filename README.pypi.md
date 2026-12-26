@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://github.com/fakeskyline/Gramify/releases/latest"><img src="https://img.shields.io/github/v/release/fakeskyline/Gramify?display_name=tag&style=flat-square&color=8B5CF6" alt="Latest release"></a>
   <a href="https://github.com/fakeskyline/Gramify/stargazers"><img src="https://img.shields.io/github/stars/fakeskyline/Gramify?style=flat-square&color=E3A008" alt="GitHub stars"></a>
-  <a href="https://pypi.org/project/gramify/"><img src="https://img.shields.io/pypi/v/gramify?style=flat-square&color=F0A23A&cacheSeconds=300" alt="PyPI version"></a>
+  <a href="https://pypi.org/project/gramify/"><img src="https://shieldcn.dev/pypi/gramify.svg?color=F0A23A&size=sm" alt="PyPI version"></a>
   <br>
   <img src="https://img.shields.io/badge/Python-3.9%20%E2%80%93%203.13-3776AB?style=flat-square" alt="Python 3.9–3.13">
   <a href="https://github.com/fakeskyline/Gramify/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fakeskyline/Gramify/ci.yml?branch=main&style=flat-square&label=build" alt="Build status"></a>
