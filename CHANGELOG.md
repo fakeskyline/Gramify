@@ -1,3 +1,20 @@
+## [1.5.67] — 2026-12-27
+
+### Fixed
+
+- Routed `send_ephemeral_message()` through the official `sendMessage` method using `ephemeral_message_parameters`, matching Bot API 10.3+.
+- Added callback-query-only ephemeral replies without requiring `chat_id`, while preserving group/supergroup validation for targeted `receiver_user_id` messages.
+- Parsed `guest_message` updates as `Message` objects instead of the unrelated generic `GuestMessage` model.
+- Expanded `Message.content_type` to recognize newer service-message fields, including community events, managed-bot events, suggested-post events, and TON wallet transfers.
+- Added `Bot.close_api()` for Telegram's `close` endpoint so it no longer conflicts with `Bot.close()`, which releases Gramify's local resources.
+- Implemented `request_timeout` as a transport-level read timeout for both urllib3 and Requests; it is no longer sent to Telegram as an unsupported JSON parameter.
+- Completed runtime and static declarations for all Bot API 10.5 Update variants and added field hints for ephemeral-message and community models.
+
+### Improved
+
+- Added regression tests for ephemeral-message routing, callback-only replies, guest-message parsing, service-message detection, the API `close` endpoint, and per-request timeouts.
+- Updated runtime and package metadata to version 1.5.67.
+
 ## [1.5.66] — 2026-12-26
 
 ### Fixed
