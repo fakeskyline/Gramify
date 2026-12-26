@@ -94,14 +94,6 @@ class WebhookServer:
                     self._reply(400, {"ok": False, "error": "bad update"})
                     return
 
-                # Telegram may retry webhook deliveries after a timeout or
-                # lost response. Reuse the bot's bounded deduplication cache
-                # so an already-processed update is acknowledged, not run twice.
-                dedup = getattr(bot, "_dedup", None)
-                if dedup is not None and dedup.seen(data["update_id"]):
-                    self._reply(200, {"ok": True})
-                    return
-
                 try:
                     bot._dispatch(Update.from_dict(data))
                 except Exception:
