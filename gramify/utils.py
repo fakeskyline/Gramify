@@ -5,7 +5,7 @@ from .security import MAX_MESSAGE_LEN
 
 T = TypeVar("T")
 
-_MD_V2_SPECIAL = r"_*[]()~`>#+-=|{}.!"
+_MD_V2_SPECIAL = r"\\_*[]()~`>#+-=|{}.!"
 
 
 def escape_html(text):
