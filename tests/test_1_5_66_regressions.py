@@ -7,6 +7,7 @@ from gramify import (
     Regexp,
     TelegramError,
     ThrottlingMiddleware,
+    TimingMiddleware,
     ValidationError,
     WebhookServer,
     escape_markdown,
@@ -55,7 +56,7 @@ def test_markdown_v2_escapes_backslashes():
     assert escape_markdown(r"folder\\name") == r"folder\\\\name"
 
 
-@pytest.mark.parametrize("rate", [-1, float("nan"), float("inf"), "bad"])
+@pytest.mark.parametrize("rate", [-1, True, float("nan"), float("inf"), "bad"])
 def test_throttling_middleware_rejects_invalid_rates(rate):
     with pytest.raises(ValueError, match="rate must be"):
         ThrottlingMiddleware(rate=rate)
@@ -155,3 +156,33 @@ def test_send_poll_rejects_non_integer_correct_option_and_invalid_quiz_flags():
         bot.send_poll(
             1, "Question", ["Yes", "No"], explanation="Details",
         )
+
+
+@pytest.mark.parametrize("threshold", [-1, True, float("nan"), float("inf")])
+def test_timing_middleware_rejects_invalid_threshold(threshold):
+    with pytest.raises(ValueError, match="threshold"):
+        TimingMiddleware(threshold=threshold)
+
+
+@pytest.mark.parametrize("url", [
+    "https://",
+    "https://user:password@example.test/hook",
+    "https://example.test/hook#fragment",
+    "http://example.test/hook",
+])
+def test_webhook_install_rejects_malformed_or_unsafe_urls(url):
+    class DummyBot:
+        def set_webhook(self, **kwargs):
+            raise AssertionError("invalid URL must be rejected before API call")
+
+    server = WebhookServer(DummyBot())
+    with pytest.raises(ValueError, match="HTTPS"):
+        server.install(url)
+
+
+def test_webhook_rejects_empty_host():
+    class DummyBot:
+        pass
+
+    with pytest.raises(ValueError, match="host"):
+        WebhookServer(DummyBot(), host=" ")
