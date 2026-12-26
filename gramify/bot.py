@@ -674,6 +674,9 @@ class Bot:
 
     def _collect_allowed_updates(self):
         kinds = {h.kind for h in self._handlers if h.kind != "update"}
+        manager = getattr(self, "_conversation_manager", None)
+        if manager is not None and manager.has_entries:
+            kinds.add("message")
         if any(h.kind == "update" for h in self._handlers):
             return list(_ALL_UPDATE_TYPES)
         return list(kinds) if kinds else None
@@ -686,21 +689,23 @@ class Bot:
             if obj is None:
                 continue
 
-            if kind == "message" and self._conversation_manager.has_entries:
+            manager = getattr(self, "_conversation_manager", None)
+            if kind == "message" and manager is not None and manager.has_entries:
                 handled = False
-                if self._conversation_manager.has_active(obj):
+                if manager.has_active(obj):
                     text = getattr(obj, "text", None) or ""
-                    command = text.split(maxsplit=1)[0].split("@", 1)[0] if text else ""
+                    command = (
+                        text.split(maxsplit=1)[0].split("@", 1)[0]
+                        if text else ""
+                    )
                     if command == "/cancel":
-                        handled = self._conversation_manager.cancel(
-                            obj, message="Cancelled."
-                        )
+                        handled = manager.cancel(obj, message="Cancelled.")
                     else:
-                        handled = self._conversation_manager.resume(obj)
+                        handled = manager.resume(obj)
                 else:
-                    for entry in self._conversation_manager.entries():
+                    for entry in manager.entries():
                         if entry.entry_filter is None or entry.entry_filter(obj):
-                            self._conversation_manager.start(obj, entry)
+                            manager.start(obj, entry)
                             handled = True
                             break
                 if handled:
