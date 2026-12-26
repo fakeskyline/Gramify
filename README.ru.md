@@ -1,15 +1,18 @@
 <h1 align="center">Gramify</h1>
 
-<p align="center"><strong>Быстрый и лёгкий фреймворк для Telegram Bot API с необязательным резервным транспортом Requests.</strong><br>Синхронный Python. Без aiohttp и httpx.</p>
-
-<p align="center">
-  <a href="https://github.com/fakeskyline/gramify/actions/workflows/ci.yml"><img src="https://github.com/fakeskyline/gramify/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" height="24"></a>
-  <a href="https://github.com/fakeskyline/gramify/releases/latest"><img src="https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag&color=8B5CF6&cacheSeconds=300" alt="Latest release" height="24"></a>
-  <a href="https://github.com/fakeskyline/gramify/stargazers"><img src="https://img.shields.io/github/stars/fakeskyline/gramify?style=flat&color=E3A008&cacheSeconds=300" alt="GitHub stars" height="24"></a>
-  <img src="https://img.shields.io/badge/CI_Python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB?labelColor=303846" alt="Python 3.9–3.13" height="24">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E?labelColor=303846" alt="MIT License" height="24"></a>
-  <a href="https://pypi.org/project/gramify/"><img src="https://img.shields.io/pypi/v/gramify?color=F0A23A" alt="PyPI" height="24"></a>
+<p align="left">
+  <a href="https://github.com/fakeskyline/gramify/releases/latest"><img src="https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag&style=flat&color=8B5CF6" alt="Latest release"></a>
+  <a href="https://github.com/fakeskyline/gramify/stargazers"><img src="https://img.shields.io/github/stars/fakeskyline/gramify?style=flat&color=E3A008" alt="GitHub stars"></a>
+  <a href="https://pypi.org/project/gramify/"><img src="https://img.shields.io/pypi/v/gramify?style=flat&color=F0A23A" alt="PyPI"></a>
+  <br>
+  <img src="https://img.shields.io/badge/Python-3.9%20%E2%80%93%203.13-3776AB?style=flat&labelColor=555555" alt="Python 3.9–3.13">
+  <br>
+  <a href="https://github.com/fakeskyline/gramify/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fakeskyline/gramify/ci.yml?branch=main&style=flat&label=build" alt="Build status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2DA44E?style=flat&labelColor=555555" alt="MIT License"></a>
+  <a href="https://fakeskyline.github.io/GramifyWeb"><img src="https://img.shields.io/badge/Gramify-Site-6C5CE7?style=flat" alt="Gramify Site"></a>
 </p>
+
+Быстрый и лёгкий фреймворк для Telegram Bot API с необязательным резервным транспортом Requests.<br>Синхронный Python. Без aiohttp и httpx.
 
 <h3 align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a></h3>
 
