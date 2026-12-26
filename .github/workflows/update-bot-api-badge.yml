@@ -27,7 +27,7 @@ jobs:
 
           source = Path("gramify/api.py").read_text(encoding="utf-8")
           match = re.search(
-              r'^SUPPORTED_BOT_API_VERSION\\s*=\\s*["\\']([^"\\']+)["\\']',
+              r'^SUPPORTED_BOT_API_VERSION\s*=\s*["\']([^"\']+)["\']',
               source,
               re.MULTILINE,
           )
@@ -44,7 +44,7 @@ jobs:
 
           output = Path(".github/badges/bot-api-version.json")
           output.parent.mkdir(parents=True, exist_ok=True)
-          output.write_text(json.dumps(badge, indent=2) + "\\n", encoding="utf-8")
+          output.write_text(json.dumps(badge, indent=2) + "\n", encoding="utf-8")
           print(f"Generated Telegram Bot API badge for version {version}")
           PY
 
