@@ -140,3 +140,33 @@ def test_split_message_rejects_invalid_limits(limit):
 def test_chunked_rejects_invalid_sizes(size):
     with pytest.raises(ValueError, match="positive integer"):
         list(chunked([1, 2, 3], size))
+
+
+def test_conversation_registration_requests_message_updates():
+    bot = _conversation_bot()
+
+    @bot.conversation(commands=["register"])
+    def registration(conv):
+        yield "Name?"
+
+    assert bot._collect_allowed_updates() == ["message"]
+
+
+def test_multipart_stream_handles_short_reads(monkeypatch):
+    monkeypatch.setattr(api_module, "MAX_UPLOAD_BYTES", 8)
+
+    class ShortReader:
+        name = "short.bin"
+
+        def __init__(self):
+            self.data = b"12345678"
+
+        def read(self, size):
+            result = self.data[:1]
+            self.data = self.data[1:]
+            return result
+
+    fields = TelegramAPI._build_multipart(
+        {"document": ShortReader()}, {}
+    )
+    assert fields["document"][1] == b"12345678"
