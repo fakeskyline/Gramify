@@ -1,14 +1,17 @@
 <h1 align="center">Gramify</h1>
 
-<p align="center">**Швидкий і легкий фреймворк для Telegram Bot API з необов’язковим резервним транспортом Requests.**<br>Синхронний Python. Без aiohttp та httpx.</p>
+<p align="center"><strong>Швидкий і легкий фреймворк для Telegram Bot API з необов’язковим резервним транспортом Requests.</strong><br>Синхронний Python. Без aiohttp та httpx.</p>
 
-[![CI](https://github.com/fakeskyline/gramify/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fakeskyline/gramify/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag&cacheSeconds=300)](https://github.com/fakeskyline/gramify/releases/latest)
-![Python](https://img.shields.io/badge/CI_Python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![PyPI](https://img.shields.io/pypi/v/gramify)](https://pypi.org/project/gramify/)
+<p align="center">
+  <a href="https://github.com/fakeskyline/gramify/actions/workflows/ci.yml"><img src="https://github.com/fakeskyline/gramify/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" height="24"></a>
+  <a href="https://github.com/fakeskyline/gramify/releases/latest"><img src="https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag&cacheSeconds=300" alt="Latest release" height="24"></a>
+  <a href="https://github.com/fakeskyline/gramify/stargazers"><img src="https://img.shields.io/github/stars/fakeskyline/gramify?style=flat&cacheSeconds=300" alt="GitHub stars" height="24"></a>
+  <img src="https://img.shields.io/badge/CI_Python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue" alt="Python 3.9–3.13" height="24">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License" height="24"></a>
+  <a href="https://pypi.org/project/gramify/"><img src="https://img.shields.io/pypi/v/gramify" alt="PyPI" height="24"></a>
+</p>
 
-[English](README.md) | [Русский](README.ru.md) | [Українська](README.uk.md)
+<h3 align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a></h3>
 
 **GitHub:** https://github.com/fakeskyline/gramify · **PyPI:** https://pypi.org/project/gramify/
 
