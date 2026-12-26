@@ -9,6 +9,9 @@
 - Validated HTTP pool size, connection/read timeouts, retry counts, and streamed file chunk sizes before starting transport operations.
 - Made malformed non-sliceable API response values produce a TelegramError instead of triggering a secondary slicing exception.
 - Added validation for webhook paths, ports, payload limits, and secret-token types.
+- Validated polling timeout, interval, worker count, and allowed-update values before starting the polling loop.
+- Rejected invalid poll types, quiz-only options on regular polls, multiple-answer quiz polls, and non-integer correct-option indexes.
+- Validated webhook installation URLs and rejected missing hosts, embedded credentials, and URL fragments.
 
 ### Improved
 
