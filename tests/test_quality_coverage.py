@@ -251,6 +251,15 @@ def test_bot_wrappers_and_defaults():
         id="one", title="One", input_message_content={"message_text": "one"}
     )
     bot.answer_inline_query("q", [result], next_offset="n", button={"text": "More"})
+    api.result = [{
+        "update_id": 1,
+        "message": {
+            "message_id": 1,
+            "date": 0,
+            "chat": {"id": 55, "type": "private"},
+            "text": "ok",
+        },
+    }]
     bot.get_updates(timeout=1, allowed_updates=["message"])
     bot.set_webhook("https://example.test/hook", secret_token="secret")
     bot.delete_webhook(drop_pending_updates=True)
