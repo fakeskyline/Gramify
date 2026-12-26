@@ -1,20 +1,18 @@
-# gramify
+<h1 align="center">Gramify</h1>
 
-**Fast, dependency-light Telegram Bot API framework with an optional Requests fallback.**
-Synchronous Python. No aiohttp or httpx.
+<p align="center"><strong>Fast, dependency-light Telegram Bot API framework with an optional Requests fallback.</strong><br>Synchronous Python. No aiohttp or httpx.</p>
 
 <p align="center">
   <a href="https://github.com/fakeskyline/gramify/actions/workflows/ci.yml"><img src="https://github.com/fakeskyline/gramify/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" height="24"></a>
   <a href="https://github.com/fakeskyline/gramify/releases/latest"><img src="https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag&cacheSeconds=300" alt="Latest release" height="24"></a>
+  <a href="https://github.com/fakeskyline/gramify/stargazers"><img src="https://img.shields.io/github/stars/fakeskyline/gramify?style=flat&cacheSeconds=300" alt="GitHub stars" height="24"></a>
   <img src="https://img.shields.io/badge/CI_Python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue" alt="Python 3.9–3.13" height="24">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License" height="24"></a>
   <a href="https://pypi.org/project/gramify/"><img src="https://img.shields.io/pypi/v/gramify" alt="PyPI" height="24"></a>
   <a href="https://fakeskyline.github.io/GramifyWeb"><img src="https://img.shields.io/badge/Gramify-Site-6C5CE7" alt="Gramify Site" height="24"></a>
 </p>
 
-<p align="center">
-  <a href="README.md">English</a> | <a href="README.ru.md">Русский</a> | <a href="README.uk.md">Українська</a>
-</p>
+<h3 align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a></h3>
 
 ## Why gramify?
 
