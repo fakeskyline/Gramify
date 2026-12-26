@@ -1,3 +1,4 @@
+import math
 import time
 import threading
 
@@ -29,7 +30,18 @@ class LoggingMiddleware(BaseMiddleware):
 
 class ThrottlingMiddleware(BaseMiddleware):
     def __init__(self, rate=0.5, key_func=None, cleanup_every=1000):
-        self.rate = float(rate)
+        try:
+            rate = float(rate)
+        except (TypeError, ValueError) as error:
+            raise ValueError("rate must be a finite non-negative number") from error
+        if not math.isfinite(rate) or rate < 0:
+            raise ValueError("rate must be a finite non-negative number")
+        if (not isinstance(cleanup_every, int)
+                or isinstance(cleanup_every, bool) or cleanup_every < 1):
+            raise ValueError("cleanup_every must be a positive integer")
+        if key_func is not None and not callable(key_func):
+            raise TypeError("key_func must be callable")
+        self.rate = rate
         self._last = {}
         self._lock = threading.RLock()
         self._calls = 0
