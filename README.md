@@ -9,6 +9,7 @@ Synchronous Python. No aiohttp or httpx.
   <img src="https://img.shields.io/badge/CI_Python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue" alt="Python 3.9–3.13" height="24">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License" height="24"></a>
   <a href="https://pypi.org/project/gramify/"><img src="https://img.shields.io/pypi/v/gramify" alt="PyPI" height="24"></a>
+  <a href="https://fakeskyline.github.io/GramifyWeb/main/about.html#contribute"><img src="https://img.shields.io/badge/Gramify-Site-6C5CE7" alt="Gramify Site" height="24"></a>
 </p>
 
 <p align="center">
