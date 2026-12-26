@@ -90,7 +90,7 @@ _CONTENT_TYPES = (
     "video_chat_started", "video_chat_ended",
     "video_chat_participants_invited", "web_app_data",
     "checklist", "rich_message", "ephemeral_message", "live_photo",
-    "paid_media", "users_shared", "chat_shared", "write_access_allowed",
+    "paid_media", "widget", "users_shared", "chat_shared", "write_access_allowed",
     "forum_topic_created", "forum_topic_edited", "forum_topic_closed",
     "forum_topic_reopened", "gift", "unique_gift", "gift_upgrade",
     "gift_purchased", "giveaway", "giveaway_winners", "boost_added",
