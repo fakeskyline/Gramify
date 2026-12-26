@@ -9,7 +9,7 @@ on:
 jobs:
   test-build:
     name: Python ${{ matrix.python-version }} · tests and packages
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:
