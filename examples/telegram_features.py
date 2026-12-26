@@ -86,13 +86,19 @@ def ephemeral_demo(msg):
 
 @bot.message_handler(commands=["managed"])
 def managed_demo(msg):
-    """Get a token for a managed bot (if you have one)."""
+    """Check managed-bot token access without displaying the secret."""
     bot_id = 1234567890  # replace with your managed bot id
     try:
-        result = bot.get_managed_bot_token(bot_id)
-        bot.send_message(msg.chat.id, f"Managed bot token: {result[:10]}...")
-    except Exception as e:
-        bot.send_message(msg.chat.id, f"Not a managed bot owner: {e}")
+        bot.get_managed_bot_token(bot_id)
+        bot.send_message(
+            msg.chat.id,
+            "Managed bot token retrieved. The secret value is hidden.",
+        )
+    except Exception:
+        bot.send_message(
+            msg.chat.id,
+            "Could not retrieve the managed bot token. Check the bot ID and permissions.",
+        )
 
 
 if __name__ == "__main__":
