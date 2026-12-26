@@ -1358,7 +1358,7 @@ disappears and the final message appears as a new message in the chat.
 
 ## 18. Installation, transports, and releases
 
-Gramify **1.5.65** is published on PyPI. Install the latest stable version with:
+Gramify **1.5.65** is prepared for release; PyPI publication is pending. Install the latest stable version with:
 
 ```bash
 python -m pip install --upgrade gramify
