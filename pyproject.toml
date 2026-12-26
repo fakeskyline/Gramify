@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gramify"
 version = "1.5.65"
-description = "Fast, dependency-light Telegram Bot API framework with optional transport fallback"
+description = "Lightweight synchronous Python framework for Telegram bots, powered by urllib3 with keep-alive connections and an optional Requests fallback"
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [
