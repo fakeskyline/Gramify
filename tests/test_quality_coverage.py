@@ -230,9 +230,11 @@ def test_bot_wrappers_and_defaults():
     with pytest.raises(ValidationError):
         bot.send_ephemeral_message(-55, "private")
     bot.send_ephemeral_message(-55, "private", receiver_user_id="7")
-    assert api.calls[-1][1]["receiver_user_id"] == 7
+    assert api.calls[-1][1]["ephemeral_message_parameters"]["receiver_user_id"] == 7
     bot.send_ephemeral_message(-55, "private", callback_query_id="q")
-    assert api.calls[-1][1]["callback_query_id"] == "q"
+    assert api.calls[-1][1]["ephemeral_message_parameters"]["callback_query_id"] == "q"
+    assert "receiver_user_id" not in api.calls[-1][1]
+    assert "callback_query_id" not in api.calls[-1][1]
 
     with pytest.raises(SecurityError):
         bot.send_rich_message(55, "not-a-list")
