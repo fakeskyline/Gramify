@@ -48,7 +48,7 @@ from .security import (
 from .objects import *  # noqa: F401,F403
 from .objects import __all__ as _OBJECT_EXPORTS
 
-__version__ = "1.5.66"
+__version__ = "1.5.67"
 
 __all__ = [
     "Bot", "TelegramAPI", "SUPPORTED_BOT_API_VERSION",
