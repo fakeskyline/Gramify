@@ -47,7 +47,7 @@ jobs:
           badge = {
               "schemaVersion": 1,
               "label": "pypi",
-              "message": version,
+              "message": "v" + version,
               "color": "F0A23A",
           }
 
