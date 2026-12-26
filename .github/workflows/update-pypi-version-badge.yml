@@ -53,7 +53,7 @@ jobs:
 
           output = Path(".github/badges/pypi-version.json")
           output.parent.mkdir(parents=True, exist_ok=True)
-          output.write_text(json.dumps(badge, indent=2) + "\\n", encoding="utf-8")
+          output.write_text(json.dumps(badge, indent=2) + "\n", encoding="utf-8")
           print(f"PyPI currently publishes Gramify {version}")
           PY
 
