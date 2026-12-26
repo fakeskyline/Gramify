@@ -5,7 +5,7 @@ JSON, and Telegram bots from scratch, and explains every design decision
 inside `gramify`. Read it end-to-end once — you will understand not just
 this library, but how any Telegram bot framework works under the hood.
 
-Current version: **1.5.66**
+Current version: **1.5.67**
 
 ---
 
@@ -1162,14 +1162,15 @@ Or as a reply to a button press:
 def on_secret(q):
     bot.answer_callback_query(q.id)
     bot.send_ephemeral_message(
-        q.message.chat.id,
-        "Secret info",
+        text="Secret info",
         callback_query_id=q.id,
     )
 ```
 
-Exactly one of `receiver_user_id` or `callback_query_id` is required.
-Otherwise `GramifyError` is raised.
+Use `receiver_user_id` with a group or supergroup `chat_id` to target a
+specific member. For a callback reply, `callback_query_id` is sufficient
+and `chat_id` may be omitted. At least one of these identifiers is required;
+when both are supplied, the receiver must be the user who pressed the button.
 
 ### 17.5 Rich Messages (Bot API 10.0)
 
@@ -1369,7 +1370,7 @@ disappears and the final message appears as a new message in the chat.
 
 ## 18. Installation, transports, and releases
 
-Gramify **1.5.66** is prepared for release; PyPI publication is pending. Install the latest stable version with:
+Gramify **1.5.67** is prepared for release; PyPI publication is pending. Install the latest stable version with:
 
 ```bash
 python -m pip install --upgrade gramify
@@ -1378,7 +1379,7 @@ python -m pip install --upgrade gramify
 To install a specific version:
 
 ```bash
-python -m pip install "gramify==1.5.66"
+python -m pip install "gramify==1.5.67"
 ```
 
 For the optional Requests transport:
