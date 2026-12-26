@@ -450,3 +450,57 @@ def test_request_timeout_is_not_sent_as_telegram_parameter():
         "body": {},
         "request_timeout": 7.5,
     }]
+
+
+
+def test_get_updates_uses_signature_parameters_and_returns_typed_updates():
+    from gramify import Message, Update
+
+    bot = Bot.__new__(Bot)
+    bot.api = FakeAPI()
+    bot._offset = 12
+    response = [{
+        "update_id": 12,
+        "message": {
+            "message_id": 5,
+            "date": 1,
+            "chat": {"id": 77, "type": "private"},
+            "text": "hello",
+        },
+    }]
+    bot.api.call = lambda method, **params: (
+        bot.api.calls.append((method, params)) or response
+    )
+
+    result = bot.get_updates(limit=20, timeout=10, request_timeout=2.5)
+
+    assert len(result) == 1
+    assert isinstance(result[0], Update)
+    assert isinstance(result[0].message, Message)
+    assert result[0].message.text == "hello"
+    assert bot.api.calls == [(
+        "get_updates",
+        {
+            "offset": 12,
+            "timeout": 10,
+            "limit": 20,
+            "request_timeout": 2.5,
+        },
+    )]
+
+
+def test_delete_webhook_forwards_transport_timeout():
+    bot = Bot.__new__(Bot)
+    bot.api = FakeAPI()
+
+    assert bot.delete_webhook(
+        drop_pending_updates=True,
+        request_timeout=3.5,
+    ) == {"ok": True}
+    assert bot.api.calls == [(
+        "delete_webhook",
+        {
+            "drop_pending_updates": True,
+            "request_timeout": 3.5,
+        },
+    )]
