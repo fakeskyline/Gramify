@@ -5,7 +5,6 @@
   <a href="https://github.com/fakeskyline/gramify/stargazers"><img src="https://img.shields.io/github/stars/fakeskyline/gramify?style=flat-square&color=E3A008" alt="GitHub stars"></a>
   <a href="https://pypi.org/project/gramify/"><img src="https://img.shields.io/pypi/v/gramify?style=flat-square&color=F0A23A" alt="PyPI version"></a>
   <br>
-  <a href="https://pypistats.org/packages/gramify"><img src="https://img.shields.io/pypi/dm/gramify?style=flat-square&color=2EAD62&label=downloads%2Fmonth" alt="Monthly downloads"></a>
   <img src="https://img.shields.io/badge/Python-3.9%20%E2%80%93%203.13-3776AB?style=flat-square" alt="Python 3.9–3.13">
   <a href="https://github.com/fakeskyline/gramify/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fakeskyline/gramify/ci.yml?branch=main&style=flat-square&label=build" alt="Build status"></a>
   <br>
@@ -15,7 +14,16 @@
   <a href="https://fakeskyline.github.io/GramifyWeb"><img src="https://img.shields.io/badge/Gramify-Site-6C5CE7?style=flat-square" alt="Gramify Site"></a>
 </p>
 
-Швидкий і легкий фреймворк для Telegram Bot API з необов’язковим резервним транспортом Requests.<br>Синхронний Python. Без aiohttp та httpx.
+**Gramify** — легкий синхронний Python-фреймворк для створення Telegram-ботів з використанням офіційного Telegram Bot API.
+
+За замовчуванням використовується `urllib3` з keep-alive пулом з’єднань. За потреби можна ввімкнути необов’язковий резервний транспорт `Requests`.
+
+- **Синхронний API** — прості обробники та зручне налагодження.
+- **Легке середовище виконання** — `urllib3` є єдиною обов’язковою runtime-залежністю.
+- **Гнучка розробка ботів** — типізовані моделі Telegram, маршрутизація обробників, FSM, middleware та багато іншого.
+- **Без асинхронного HTTP-стека** — `aiohttp` та `httpx` не потрібні.
+
+Підтримуються **Python 3.9–3.13**. Встановлення останньої стабільної версії: `pip install gramify`.
 
 **Документація:**
 
