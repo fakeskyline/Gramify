@@ -1,7 +1,8 @@
 # Gramify examples
 
-All examples use the bot token from the TELEGRAM_BOT_TOKEN environment
-variable unless noted otherwise. Never commit a real token.
+The new examples use the TELEGRAM_BOT_TOKEN environment variable. Older
+examples may still contain a YOUR_TOKEN_HERE placeholder; replace it locally
+and never commit a real token.
 
 | File | What it demonstrates |
 |---|---|
