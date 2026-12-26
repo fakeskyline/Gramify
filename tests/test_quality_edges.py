@@ -1,12 +1,10 @@
 import http.client
 import json
-import logging
-import socket
 
 import pytest
 
 import gramify.api as api_module
-from gramify import Bot, SecurityError, TelegramError, ValidationError, WebhookServer
+from gramify import SecurityError, TelegramError, ValidationError, WebhookServer
 from gramify.api import TelegramAPI
 from gramify.filters import (
     BaseFilter,
@@ -247,7 +245,9 @@ def test_api_constructor_request_backends_and_error_paths():
     assert api._request("POST", "https://example.test", body=b"{}", headers={}) == (
         b'{"ok": true, "result": "ok"}'
     )
-    api._requests_session = Session(error=api_module.requests.RequestException("offline"))
+    api._requests_session = Session(
+        error=api_module.requests.RequestException("offline")
+    )
     with pytest.raises(TelegramError, match="HTTP error"):
         api._request("POST", "https://example.test")
 
