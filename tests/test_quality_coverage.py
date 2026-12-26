@@ -188,7 +188,7 @@ def test_middlewares_success_exception_throttle_and_timing(monkeypatch):
     TimingMiddleware(logger, threshold=0.5)(handler, event, {})
     assert any(item[0] == "warning" for item in records)
 
-    times = iter([10.0, 10.1, 11.0, 11.1, 100.0, 100.1])
+    times = iter([10.0, 10.1, 11.0, 11.6])
     monkeypatch.setattr("gramify.middleware.time.monotonic", lambda: next(times))
     throttle = ThrottlingMiddleware(rate=0.5, cleanup_every=2)
     calls = []
@@ -269,7 +269,7 @@ def test_bot_file_wrappers_and_other_api_methods(tmp_path):
     path.write_bytes(b"data")
     bot.send_document(55, str(path))
     assert api.calls[-1][0] == "send_document"
-    assert api.calls[-1][1]["document"] if "document" in api.calls[-1][1] else True
+    assert "files" in api.calls[-1][1]
 
     stream = io.BytesIO(b"hello")
     bot.send_voice(55, stream)
