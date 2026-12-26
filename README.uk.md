@@ -4,11 +4,11 @@
 
 <p align="center">
   <a href="https://github.com/fakeskyline/gramify/actions/workflows/ci.yml"><img src="https://github.com/fakeskyline/gramify/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" height="24"></a>
-  <a href="https://github.com/fakeskyline/gramify/releases/latest"><img src="https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag&cacheSeconds=300" alt="Latest release" height="24"></a>
-  <a href="https://github.com/fakeskyline/gramify/stargazers"><img src="https://img.shields.io/github/stars/fakeskyline/gramify?style=flat&cacheSeconds=300" alt="GitHub stars" height="24"></a>
-  <img src="https://img.shields.io/badge/CI_Python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue" alt="Python 3.9–3.13" height="24">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License" height="24"></a>
-  <a href="https://pypi.org/project/gramify/"><img src="https://img.shields.io/pypi/v/gramify" alt="PyPI" height="24"></a>
+  <a href="https://github.com/fakeskyline/gramify/releases/latest"><img src="https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag&color=8B5CF6&cacheSeconds=300" alt="Latest release" height="24"></a>
+  <a href="https://github.com/fakeskyline/gramify/stargazers"><img src="https://img.shields.io/github/stars/fakeskyline/gramify?style=flat&color=E3A008&cacheSeconds=300" alt="GitHub stars" height="24"></a>
+  <img src="https://img.shields.io/badge/CI_Python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB?labelColor=303846" alt="Python 3.9–3.13" height="24">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E?labelColor=303846" alt="MIT License" height="24"></a>
+  <a href="https://pypi.org/project/gramify/"><img src="https://img.shields.io/pypi/v/gramify?color=F0A23A" alt="PyPI" height="24"></a>
 </p>
 
 <h3 align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a></h3>
