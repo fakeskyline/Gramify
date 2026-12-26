@@ -5,7 +5,7 @@
 
 [![CI](https://github.com/fakeskyline/gramify/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fakeskyline/gramify/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag&cacheSeconds=300)](https://github.com/fakeskyline/gramify/releases/latest)
-![Python](https://img.shields.io/badge/CI_Python-3.10%20%7C%203.12%20%7C%203.13-blue)
+![Python](https://img.shields.io/badge/CI_Python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/gramify)](https://pypi.org/project/gramify/)
 [![Glory to Ukraine](https://img.shields.io/badge/Glory%20to%20Ukraine-%F0%9F%87%BA%F0%9F%87%A6-0057B7?style=flat)](https://en.wikipedia.org/wiki/Ukraine)
@@ -219,8 +219,29 @@ result = bot.call("someNewMethod", required_parameter="value")
 
 Новые поля в `Update` сохраняются и доступны. Известные объекты имеют отдельные runtime-классы моделей, а сгенерированный `bot.pyi` содержит сигнатуры методов. Telegram проверяет параметры и доступность методов на своей стороне.
 
+## Честное сравнение фреймворков
+
+| Область | Gramify | pyTelegramBotAPI (TeleBot) | aiogram |
+|---|---|---|---|
+| Модель программирования | Синхронная | В основном синхронная; также есть async API | Асинхронная (asyncio) |
+| Обязательные runtime-зависимости | urllib3 | Смотрите метаданные установленного релиза | Смотрите метаданные установленного релиза |
+| Встроенный FSM | Да: память, JSON-файл, SQLite | Есть состояния и хранилища; детали зависят от релиза | Да: FSM с настраиваемым хранилищем |
+| Совместимость с Telegram API | Типизированные модели, динамические вызовы методов и сохранение неизвестных полей Update | Методы и типы установленной версии | Типизированные методы и модели установленной версии |
+| Для чего подходит | Небольшие синхронные боты и простое развёртывание | Тем, кто уже использует API TeleBot | Асинхронные приложения и крупные async-системы |
+
+Это общее ориентирование, а не бенчмарк и не утверждение, что один фреймворк
+всегда быстрее другого. Число зависимостей и поддержка Bot API меняются между
+релизами — сравнивайте конкретные версии. Динамический вызов Gramify помогает
+совместимости с новыми методами, но не гарантирует, что Telegram уже принимает
+любой новый метод или параметр.
+
 ## Документация
 
+- [Примеры ботов](examples/README.md)
+- [Необязательные тесты производительности и памяти](benchmarks/README.md)
+- [Руководство по переходу с TeleBot](MIGRATION.md)
+- [Политика безопасности](SECURITY.md)
+- [Как внести вклад и настроить pre-commit](CONTRIBUTING.md)
 - [Краткое руководство для начинающих (ABOUT.ru.md)](ABOUT.ru.md)
 - [История изменений](CHANGELOG.ru.md)
 - [Нативное расширение](native/README.md)

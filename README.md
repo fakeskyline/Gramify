@@ -5,7 +5,7 @@ Synchronous Python. No aiohttp or httpx.
 
 [![CI](https://github.com/fakeskyline/gramify/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fakeskyline/gramify/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/fakeskyline/gramify?display_name=tag&cacheSeconds=300)](https://github.com/fakeskyline/gramify/releases/latest)
-![Python](https://img.shields.io/badge/CI_Python-3.10%20%7C%203.12%20%7C%203.13-blue)
+![Python](https://img.shields.io/badge/CI_Python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/gramify)](https://pypi.org/project/gramify/)
 [![Glory to Ukraine](https://img.shields.io/badge/Glory%20to%20Ukraine-%F0%9F%87%BA%F0%9F%87%A6-0057B7?style=flat)](https://en.wikipedia.org/wiki/Ukraine)
@@ -230,12 +230,33 @@ distinct runtime model classes, and the generated `bot.pyi` provides
 endpoint signatures. Telegram validates method parameters and availability
 server-side.
 
+## Honest framework comparison
+
+| Area | Gramify | pyTelegramBotAPI (TeleBot) | aiogram |
+|---|---|---|---|
+| Programming model | Synchronous | Primarily synchronous; also offers async APIs | Asynchronous (asyncio) |
+| Required runtime dependencies | urllib3 | Check the installed release metadata | Check the installed release metadata |
+| Built-in FSM | Yes: memory, JSON file, SQLite | State and storage facilities; details vary by release | Yes: FSM with configurable storage |
+| Telegram API compatibility | Typed models, dynamic method calls, unknown Update fields preserved | Methods and types supplied by the installed release | Typed methods and models supplied by the installed release |
+| Best fit | Small synchronous bots and straightforward deployment | Developers already using the TeleBot API | Async applications and larger async bot systems |
+
+This is an orientation, not a benchmark or a claim that one framework is
+universally faster. Dependency counts and supported Bot API methods change
+between releases; compare the exact versions you plan to deploy. Gramify's
+dynamic call path is a forward-compatibility option, not a guarantee that
+Telegram accepts every new method or parameter.
+
 ## Documentation
 
 - [Full beginner's guide (ABOUT.md)](ABOUT.md)
 - [Русское руководство](ABOUT.ru.md) · [Український посібник](ABOUT.uk.md)
 - [Changelog](CHANGELOG.md) · [История изменений](CHANGELOG.ru.md) · [Історія змін](CHANGELOG.uk.md)
 - [Native extension](native/README.md)
+- [Examples directory](examples/README.md)
+- [Optional performance and memory benchmarks](benchmarks/README.md)
+- [TeleBot migration guide](MIGRATION.md)
+- [Security policy](SECURITY.md)
+- [Contributing and pre-commit setup](CONTRIBUTING.md)
 - [Echo bot example](examples/echo_bot.py)
 
 ## License

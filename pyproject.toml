@@ -24,6 +24,7 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Communications :: Chat",
     "Topic :: Software Development :: Libraries :: Python Modules",
@@ -36,7 +37,7 @@ Issues = "https://github.com/fakeskyline/gramify/issues"
 Changelog = "https://github.com/fakeskyline/gramify/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
-test = ["pytest>=7"]
+test = ["pytest>=7", "pytest-cov>=4"]
 requests = ["requests>=2.31"]
 all = ["requests>=2.31"]
 
