@@ -18,6 +18,7 @@ from gramify import (
     RemoveKeyboard,
     ReplyKeyboardMarkup,
     SecurityError,
+    TelegramError,
     ThrottlingMiddleware,
     TimingMiddleware,
     ValidationError,
