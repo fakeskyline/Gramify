@@ -1,6 +1,7 @@
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit
 
 from .logger import get_logger
 from .security import MAX_WEBHOOK_BYTES, constant_time_eq
@@ -32,6 +33,8 @@ class WebhookServer:
         if (not isinstance(port, int) or isinstance(port, bool)
                 or not 0 <= port <= 65535):
             raise ValueError("port must be an integer between 0 and 65535")
+        if not isinstance(host, str) or not host.strip():
+            raise ValueError("host must be a non-empty string")
         self.bot = bot
         self.host = host
         self.port = port
@@ -176,8 +179,13 @@ class WebhookServer:
                     self._serving.clear()
 
     def install(self, public_url):
-        if not public_url.startswith("https://"):
-            raise ValueError("Webhook URL must be HTTPS")
+        if not isinstance(public_url, str):
+            raise ValueError("Webhook URL must be an HTTPS URL")
+        parsed = urlsplit(public_url)
+        if (parsed.scheme != "https" or not parsed.hostname
+                or parsed.username is not None or parsed.password is not None
+                or parsed.fragment):
+            raise ValueError("Webhook URL must be a valid HTTPS URL without credentials or fragment")
         return self.bot.set_webhook(
             url=public_url,
             secret_token=self.secret_token,
