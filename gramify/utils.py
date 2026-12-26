@@ -35,6 +35,10 @@ def safe_text(text, parse_mode="HTML"):
 
 
 def split_message(text, limit=MAX_MESSAGE_LEN, prefer="\n"):
+    if not isinstance(limit, int) or isinstance(limit, bool) or limit <= 0:
+        raise ValueError("limit must be a positive integer")
+    if not isinstance(prefer, str) or not prefer:
+        raise ValueError("prefer must be a non-empty string")
     text = str(text)
     if len(text) <= limit:
         return [text]
@@ -53,6 +57,8 @@ def split_message(text, limit=MAX_MESSAGE_LEN, prefer="\n"):
 
 
 def chunked(iterable, size):
+    if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
+        raise ValueError("size must be a positive integer")
     buf = []
     for item in iterable:
         buf.append(item)

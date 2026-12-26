@@ -40,7 +40,7 @@ pip install "gramify[requests]"
 Requires Python 3.9 or newer. To install a specific release:
 
 ```bash
-python -m pip install "gramify==1.5.64"
+python -m pip install "gramify==1.5.65"
 ```
 
 PyPI is the official package distribution channel. The source code and

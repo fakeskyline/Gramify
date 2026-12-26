@@ -2,7 +2,7 @@
 
 Цей посібник знайомить із Python, HTTP, JSON і Telegram-ботами, а також пояснює основні рішення, закладені в `gramify`. Повна англомовна версія з початковими прикладами: [ABOUT.md](ABOUT.md).
 
-Поточна версія: **1.5.64**
+Поточна версія: **1.5.65**
 
 [English](ABOUT.md) | [Русский](ABOUT.ru.md) | [Українська](ABOUT.uk.md)
 
@@ -168,7 +168,7 @@ Gramify підтримує набір методів Telegram Bot API від 6.0
 
 ## 18. Встановлення та релізи
 
-Gramify **1.5.64** опубліковано на PyPI. Установіть найновішу стабільну версію:
+Gramify **1.5.65** опубліковано на PyPI. Установіть найновішу стабільну версію:
 
 ```bash
 python -m pip install --upgrade gramify
@@ -177,7 +177,7 @@ python -m pip install --upgrade gramify
 Щоб установити конкретну версію:
 
 ```bash
-python -m pip install "gramify==1.5.64"
+python -m pip install "gramify==1.5.65"
 ```
 
 Для необов’язкового резервного транспорту Requests:

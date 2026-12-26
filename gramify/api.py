@@ -228,9 +228,17 @@ class TelegramAPI:
             payload = json.loads(raw)
         except (json.JSONDecodeError, UnicodeDecodeError, TypeError):
             raise TelegramError(f"Invalid JSON from Telegram: {raw[:200]!r}")
+        if not isinstance(payload, dict):
+            raise TelegramError(
+                "Invalid JSON from Telegram: expected an object response"
+            )
         if not payload.get("ok"):
             raise TelegramError(payload.get("description", "Unknown error"),
                                 payload.get("error_code"), payload)
+        if "result" not in payload:
+            raise TelegramError(
+                "Invalid JSON from Telegram: missing result field", response=payload
+            )
         return payload["result"]
 
     @staticmethod
@@ -247,11 +255,21 @@ class TelegramAPI:
                 fields[k] = str(v)
         for k, v in files.items():
             if hasattr(v, "read"):
-                data = v.read()
-                if isinstance(data, str):
-                    data = data.encode()
-                if len(data) > MAX_UPLOAD_BYTES:
-                    raise SecurityError(f"File too large: {len(data)} bytes")
+                # Read incrementally and stop after one byte beyond the
+                # limit; short reads must not silently truncate the upload.
+                chunks = []
+                total = 0
+                while total <= MAX_UPLOAD_BYTES:
+                    part = v.read(min(64 * 1024, MAX_UPLOAD_BYTES + 1 - total))
+                    if not part:
+                        break
+                    if isinstance(part, str):
+                        part = part.encode()
+                    chunks.append(part)
+                    total += len(part)
+                if total > MAX_UPLOAD_BYTES:
+                    raise SecurityError(f"File too large: more than {MAX_UPLOAD_BYTES} bytes")
+                data = b"".join(chunks)
                 fields[k] = (safe_filename(getattr(v, "name", k)), data,
                               "application/octet-stream")
             elif isinstance(v, (bytes, bytearray)):
