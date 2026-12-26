@@ -123,7 +123,11 @@ def compile_safe_regex(pattern, flags=0):
 
         return re.compile(pattern, flags)
 
-    return pattern
+    if isinstance(pattern, re.Pattern):
+        if flags:
+            raise ValueError("flags cannot be changed on a compiled regex")
+        return pattern
+    raise TypeError("pattern must be a string or compiled regular expression")
 
 
 __all__ = [
