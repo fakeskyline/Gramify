@@ -1,17 +1,18 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "gramify"
-version = "1.5.65"
+version = "1.5.66"
 description = "A lightweight synchronous Python framework for Telegram bots, featuring urllib3 keep-alive transport, handlers, FSM, middleware, filters, and an optional Requests fallback"
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [
     { name = "Shapex" }
 ]
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 keywords = ["http", "client", "urllib3", "telegram", "bot", "framework"]
 dependencies = ["urllib3>=2.0"]
 classifiers = [
