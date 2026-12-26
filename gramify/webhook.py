@@ -21,8 +21,17 @@ class _WebhookHTTPServer(ThreadingHTTPServer):
 class WebhookServer:
     def __init__(self, bot, host="127.0.0.1", port=8080, path="/webhook",
                  secret_token=None, max_bytes=MAX_WEBHOOK_BYTES):
-        if secret_token is not None and len(secret_token) < 16:
-            raise ValueError("secret_token must be at least 16 chars")
+        if secret_token is not None:
+            if not isinstance(secret_token, str) or len(secret_token) < 16:
+                raise ValueError("secret_token must be a string of at least 16 chars")
+        if (not isinstance(max_bytes, int) or isinstance(max_bytes, bool)
+                or max_bytes < 1):
+            raise ValueError("max_bytes must be a positive integer")
+        if not isinstance(path, str) or not path.startswith("/") or "?" in path or "#" in path:
+            raise ValueError("path must be an absolute URL path without query or fragment")
+        if (not isinstance(port, int) or isinstance(port, bool)
+                or not 0 <= port <= 65535):
+            raise ValueError("port must be an integer between 0 and 65535")
         self.bot = bot
         self.host = host
         self.port = port
@@ -79,8 +88,18 @@ class WebhookServer:
                     self._reply(400, {"ok": False, "error": "bad json"})
                     return
 
-                if not isinstance(data, dict) or "update_id" not in data:
+                if (not isinstance(data, dict)
+                        or isinstance(data.get("update_id"), bool)
+                        or not isinstance(data.get("update_id"), int)):
                     self._reply(400, {"ok": False, "error": "bad update"})
+                    return
+
+                # Telegram may retry webhook deliveries after a timeout or
+                # lost response. Reuse the bot's bounded deduplication cache
+                # so an already-processed update is acknowledged, not run twice.
+                dedup = getattr(bot, "_dedup", None)
+                if dedup is not None and dedup.seen(data["update_id"]):
+                    self._reply(200, {"ok": True})
                     return
 
                 try:
