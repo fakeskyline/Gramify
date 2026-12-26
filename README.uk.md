@@ -9,7 +9,8 @@
   <img src="https://img.shields.io/badge/Python-3.9%20%E2%80%93%203.13-3776AB?style=flat-square" alt="Python 3.9–3.13">
   <a href="https://github.com/fakeskyline/gramify/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fakeskyline/gramify/ci.yml?branch=main&style=flat-square&label=build" alt="Build status"></a>
   <br>
-  <img src="https://img.shields.io/badge/status-alpha-D97706?style=flat-square" alt="Development status: Alpha">
+  <a href="https://core.telegram.org/bots/api"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffakeskyline%2FGramify%2Fmain%2F.github%2Fbadges%2Fbot-api-version.json&style=flat-square" alt="Supported Telegram Bot API version"></a>
+  <img src="https://img.shields.io/badge/status-stable-2DA44E?style=flat-square" alt="Stable release">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2DA44E?style=flat-square" alt="MIT License"></a>
   <a href="https://fakeskyline.github.io/GramifyWeb"><img src="https://img.shields.io/badge/Gramify-Site-6C5CE7?style=flat-square" alt="Gramify Site"></a>
 </p>
