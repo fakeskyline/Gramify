@@ -24,7 +24,7 @@ jobs:
           python -m pip install --upgrade pip build
           python -m pip install -e ".[test,requests]"
       - name: Run tests with coverage
-        run: python -m pytest -q --cov=gramify --cov-report=term-missing --cov-report=xml
+        run: python -m pytest -q --cov=gramify --cov-report=term-missing --cov-report=xml --cov-fail-under=80
       - name: Check example syntax
         run: python -m compileall -q examples benchmarks
       - name: Build wheel and source distribution
