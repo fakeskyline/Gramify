@@ -59,15 +59,28 @@ class Command(BaseFilter):
     def __init__(self, *cmds, prefix="/"):
         if not cmds:
             raise ValueError("At least one command required")
-        self.cmds = {c.lstrip(prefix).lower() for c in cmds}
+        if not isinstance(prefix, str) or not prefix:
+            raise ValueError("prefix must be a non-empty string")
+        normalized = set()
+        for command in cmds:
+            if not isinstance(command, str):
+                raise TypeError("commands must be strings")
+            if command.startswith(prefix):
+                command = command[len(prefix):]
+            if not command:
+                raise ValueError("commands must not be empty")
+            normalized.add(command.lower())
+        self.cmds = normalized
         self.prefix = prefix
 
     def __call__(self, msg):
-        text = getattr(msg, "text", None) or ""
-        if not text.startswith(self.prefix):
+        text = getattr(msg, "text", None)
+        if not isinstance(text, str) or not text.startswith(self.prefix):
             return False
-        head = text[len(self.prefix):].split(maxsplit=1)[0]
-        cmd = head.split("@", 1)[0].lower()
+        parts = text[len(self.prefix):].split(maxsplit=1)
+        if not parts:
+            return False
+        cmd = parts[0].split("@", 1)[0].lower()
         return cmd in self.cmds
 
 
@@ -145,6 +158,8 @@ class CallbackDataPrefix(BaseFilter):
     def __init__(self, *prefixes):
         if not prefixes:
             raise ValueError("At least one prefix required")
+        if any(not isinstance(prefix, str) for prefix in prefixes):
+            raise TypeError("callback data prefixes must be strings")
         self.prefixes = tuple(prefixes)
 
     def __call__(self, obj):
@@ -156,6 +171,8 @@ class CallbackDataPrefix(BaseFilter):
 
 class InlineQueryText(BaseFilter):
     def __init__(self, *variants, ignore_case=True):
+        if not variants:
+            raise ValueError("At least one variant required")
         self.ignore_case = ignore_case
         if ignore_case:
             self.variants = {str(v).lower() for v in variants}
