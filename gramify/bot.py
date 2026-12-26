@@ -492,20 +492,33 @@ class Bot:
         )
         return self.api.call("close", **params)
 
-    def get_updates(self, timeout=0, allowed_updates=None):
-        return self.api.call(
-            "getUpdates",
-            offset=self._offset,
-            timeout=timeout,
-            allowed_updates=allowed_updates,
-        )
+    def get_updates(self, offset=None, limit=None, timeout=0,
+                    allowed_updates=None, request_timeout=None):
+        """Fetch updates and convert each result into a typed Update object."""
+        params = {
+            "offset": self._offset if offset is None else offset,
+            "timeout": timeout,
+        }
+        if limit is not None:
+            params["limit"] = limit
+        if allowed_updates is not None:
+            params["allowed_updates"] = allowed_updates
+        if request_timeout is not None:
+            params["request_timeout"] = request_timeout
+
+        updates = self.api.call("get_updates", **params)
+        return [Update.from_dict(update) for update in updates]
 
     def set_webhook(self, url, **kwargs):
         return self.api.call("set_webhook", url=url, **kwargs)
 
-    def delete_webhook(self, drop_pending_updates=False):
-        return self.api.call("delete_webhook",
-                             drop_pending_updates=drop_pending_updates)
+    def delete_webhook(self, drop_pending_updates=None, request_timeout=None):
+        params = {}
+        if drop_pending_updates is not None:
+            params["drop_pending_updates"] = drop_pending_updates
+        if request_timeout is not None:
+            params["request_timeout"] = request_timeout
+        return self.api.call("delete_webhook", **params)
 
     def call(self, method, **params):
         """Call any Telegram Bot API method with named parameters."""
