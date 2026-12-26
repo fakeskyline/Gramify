@@ -46,7 +46,7 @@ class ThrottlingMiddleware(BaseMiddleware):
         self._lock = threading.RLock()
         self._calls = 0
         self._cleanup_every = cleanup_every
-        self._key_func = key_func or self._default_key
+        self._key_func = key_func if key_func is not None else self._default_key
 
     @staticmethod
     def _default_key(event):
@@ -77,6 +77,10 @@ class ThrottlingMiddleware(BaseMiddleware):
 
 class TimingMiddleware(BaseMiddleware):
     def __init__(self, logger=None, threshold=0.5):
+        if (isinstance(threshold, bool)
+                or not isinstance(threshold, (int, float))
+                or not math.isfinite(threshold) or threshold < 0):
+            raise ValueError("threshold must be a finite non-negative number")
         self.log = logger or log
         self.threshold = threshold
 
