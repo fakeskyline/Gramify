@@ -1,27 +1,54 @@
-name: CI and source archive
+name: CI, coverage, build, and security
+
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+
 jobs:
   test-build:
+    name: Python ${{ matrix.python-version }} · tests and packages
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.10", "3.12", "3.13"]
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install --upgrade pip build
-      - run: python -m pip install -e ".[test,requests]"
-      - run: python -m pytest -q
-      - run: python -m build --sdist
+      - name: Install project and test dependencies
+        run: |
+          python -m pip install --upgrade pip build
+          python -m pip install -e ".[test,requests]"
+      - name: Run tests with coverage
+        run: python -m pytest -q --cov=gramify --cov-report=term-missing --cov-report=xml
+      - name: Check example syntax
+        run: python -m compileall -q examples
+      - name: Build wheel and source distribution
+        run: python -m build
       - uses: actions/upload-artifact@v4
         if: matrix.python-version == '3.12'
         with:
-          name: gramify-source-tar-gz
-          path: dist/*.tar.gz
+          name: gramify-dist-python-3.12
+          path: dist/*
           if-no-files-found: error
+
+  security:
+    name: Static security and dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package and audit tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . bandit pip-audit
+      - name: Scan Python package with Bandit
+        run: bandit -r gramify -ll
+      - name: Audit installed dependencies
+        run: pip-audit
