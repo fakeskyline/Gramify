@@ -168,10 +168,18 @@ def test_message_ephemeral_default():
 def test_update_guest_message_field():
     u = Update.from_dict({
         "update_id": 1,
-        "guest_message": {"id": "g1", "text": "hi"},
+        "guest_message": {
+            "message_id": 42,
+            "date": 1,
+            "chat": {"id": -100123, "type": "supergroup"},
+            "guest_query_id": "g1",
+            "text": "hi",
+        },
     })
     assert u.guest_message is not None
-    assert u.guest_message["text"] == "hi"
+    assert u.guest_message.message_id == 42
+    assert u.guest_message.guest_query_id == "g1"
+    assert u.guest_message.text == "hi"
 
 
 def test_update_without_guest_message():
