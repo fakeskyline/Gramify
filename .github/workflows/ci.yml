@@ -34,7 +34,7 @@ jobs:
           python benchmarks/benchmark_fsm_memory.py --chats 100000
       - name: Build wheel and source distribution
         run: python -m build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: matrix.python-version == '3.12'
         with:
           name: gramify-dist-python-3.12
